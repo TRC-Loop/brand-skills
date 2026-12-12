@@ -1,0 +1,11 @@
+{
+  "name": "brand-skills",
+  "owner": {
+    "name": "Arne K."
+  },
+  "metadata": {
+    "description": "Branding, logo and SVG skills for Claude Code",
+    "version": "0.1.0"
+  },
+  "plugins": []
+}
