@@ -67,12 +67,18 @@ def round_numbers(value, precision, compact):
     return NUMBER.sub(lambda m: format_number(float(m.group()), precision, compact), value)
 
 
-def join_numbers(numbers, compact):
-    """join with spaces, dropping the space before a minus sign when compact."""
-    out = ""
-    for text in numbers:
-        need_space = out and not (compact and text.startswith("-"))
+def join_numbers(numbers, compact, glued_after=()):
+    """join with spaces. when compact, drop the space where the parser can still split:
+    before a minus sign, before ".5" after a number that already has a point, and after
+    an arc flag (flags are always one digit, so "a10 10 0 1120 0" is valid)."""
+    out, last = "", ""
+    for slot, text in enumerate(numbers):
+        need_space = bool(out) and not (compact and (
+            text.startswith("-")
+            or (text.startswith(".") and "." in last)
+            or slot - 1 in glued_after))
         out += (" " if need_space else "") + text
+        last = text
     return out
 
 
@@ -87,7 +93,7 @@ def rewrite_path(d, precision, compact):
         for slot, value in enumerate(args):
             is_flag = cmd in "Aa" and slot in (3, 4)
             numbers.append(str(int(value)) if is_flag else format_number(value, precision, compact))
-        body = join_numbers(numbers, compact)
+        body = join_numbers(numbers, compact, (3, 4) if cmd in "Aa" else ())
         repeat = compact and cmd == previous and cmd not in "MmZz"
         if repeat:
             parts.append(("" if body.startswith("-") else " ") + body)
