@@ -79,7 +79,7 @@ Each entry: what you see, why it happens, how to fix it, and what catches it. `l
 | Defect | Cause | Fix | Caught by |
 |---|---|---|---|
 | Uneven gaps in a row or column | positions typed by eye | x_i = x_0 + i x (width + gap) | lint: `uneven-gaps` |
-| Edges almost line up | off by a fraction | align exactly, or separate clearly | lint: `near-aligned` |
+| Edges almost line up | off by a fraction | align exactly, or separate clearly | lint: `near-aligned` (primitives and straight or arc paths only; free bezier shapes are skipped) |
 | Padding differs between sides | box not derived from its content | box = content + 2 x padding | render |
 | Centered item looks off-center | bounding-box center is not the visual center (triangles, arrows, letters) | center the centroid; nudge and re-render | render |
 | Circle looks smaller than the square next to it | round shapes need to overshoot | make round and pointed shapes slightly larger than square ones | render |
@@ -105,7 +105,7 @@ Each entry: what you see, why it happens, how to fix it, and what catches it. `l
 |---|---|---|---|
 | Does not scale, or crops when resized | no `viewBox` | add it | lint: `no-viewbox` |
 | Blank when opened as a file | no `xmlns` | add it | lint: `no-xmlns` |
-| Content cut off | geometry outside the viewBox, often from `rotate()` without a center or `text-anchor` | keep everything in the safe area; rotate about a point: `rotate(a cx cy)` | lint: `outside-viewbox` |
+| Content cut off | geometry outside the viewBox, often from `rotate()` without a center or `text-anchor` | keep everything in the safe area; rotate about a point: `rotate(a cx cy)` | lint: `outside-viewbox` (skips shapes under a `clip-path` or `mask`, which trim on purpose) |
 | Blurry 1 px lines in icons | odd stroke width on whole coordinates | odd widths on x.5, even widths on whole numbers | lint: `blurry-line` |
 | Icon turns to mush at 16 px | too much detail, gaps under 1 px | fewer strokes, gaps of at least 1 px at the smallest size | render (zoom tiles) |
 | Lots of empty space around the art | viewBox much larger than the content | tighten the viewBox, keep even padding | render |

@@ -32,6 +32,7 @@ KINK_MIN_DEG = 3.0
 KINK_MAX_DEG = 45.0
 NEAR_ALIGN_MIN = 0.05
 NEAR_ALIGN_RATIO = 0.008
+NEAR_ALIGN_SHAPE_RATIO = 0.1  # offsets above 10% of the smaller shape read as deliberate
 GAP_TOLERANCE_RATIO = 0.004
 INSET_TOLERANCE_RATIO = 0.02
 RADIUS_TOLERANCE_MIN = 0.5
@@ -119,6 +120,12 @@ class Shape:
     nonuniform: bool
     rect: object = None
     fill_specified: bool = True
+    clipped: bool = False
+
+    @property
+    def organic(self):
+        """a path with free bezier curves: hand-shaped, so near-alignment is not a defect."""
+        return self.tag == "path" and any(seg.kind == "C" for sub in self.subs for seg in sub.segs)
 
     @property
     def stroked(self):
@@ -523,7 +530,7 @@ class Document:
         self.counts = {}
         self.order = 0
         self.viewbox = self.read_viewbox()
-        self.walk(root, {}, IDENTITY, None)
+        self.walk(root, {}, IDENTITY, None, False)
 
     def read_viewbox(self):
         nums = [float(x) for x in re.split(r"[\s,]+", self.root.get("viewBox", "").strip()) if x]
@@ -543,7 +550,7 @@ class Document:
         self.counts[tag] = self.counts.get(tag, 0) + 1
         return f"{tag}#{own['id']}" if own.get("id") else f"{tag}[{self.counts[tag]}]"
 
-    def walk(self, el, inherited, matrix, parent):
+    def walk(self, el, inherited, matrix, parent, clipped):
         tag = local(el.tag)
         if tag in NOT_RENDERED:
             return
@@ -553,15 +560,17 @@ class Document:
         style = dict(inherited)
         style.update({k: v for k, v in own.items() if k in INHERITED})
         matrix = mat_mul(matrix, parse_transform(own.get("transform")))
+        # a clip or mask on this element or an ancestor trims the geometry on purpose
+        clipped = clipped or own.get("clip-path", "none") != "none" or own.get("mask", "none") != "none"
         if tag in SHAPE_TAGS:
-            self.add_shape(tag, own, style, matrix, parent)
+            self.add_shape(tag, own, style, matrix, parent, clipped)
         elif tag == "text":
             self.add_text(el, own, style, matrix)
             return
         for child in el:
-            self.walk(child, style, matrix, el)
+            self.walk(child, style, matrix, el, clipped)
 
-    def add_shape(self, tag, own, style, matrix, parent):
+    def add_shape(self, tag, own, style, matrix, parent, clipped):
         label = self.label(tag, own)
         try:
             subs = build_subpaths(tokenize(shape_path(tag, own)))
@@ -576,7 +585,7 @@ class Document:
         nonuniform = not fixed and abs(sx - sy) > SCALE_TOLERANCE * max(sx, sy, EPS)
         self.order += 1
         shape = Shape(label, tag, style, own, [transform_sub(s, matrix) for s in subs],
-                      self.order, parent, width, nonuniform, fill_specified="fill" in style)
+                      self.order, parent, width, nonuniform, fill_specified="fill" in style, clipped=clipped)
         if tag == "rect" and abs(matrix[1]) < EPS and abs(matrix[2]) < EPS:
             shape.rect = rect_radii(own)
         self.shapes.append(shape)
@@ -721,7 +730,7 @@ def check_joins(doc, shape):
 
 def check_viewbox(doc, shape):
     box = shape.bbox
-    if not box or not doc.viewbox:
+    if not box or not doc.viewbox or shape.clipped:
         return
     if not box_contains(doc.viewbox, box, 0.01):
         doc.add(WARN, "outside-viewbox", shape.label,
@@ -732,7 +741,9 @@ def check_viewbox(doc, shape):
 
 
 def check_segments(doc, shape):
-    zero = sum(s.zero_segments for s in shape.subs)
+    # rect, circle and ellipse are expanded to paths here; a zero-length edge in a
+    # fully rounded rect is an artifact of that expansion and draws nothing
+    zero = sum(s.zero_segments for s in shape.subs) if shape.tag not in ("rect", "circle", "ellipse") else 0
     if zero:
         doc.add(WARN, "zero-length", shape.label, f"{zero} zero-length segment(s); they add stray caps or dots")
     if any(s.scaled_arcs for s in shape.subs):
@@ -855,6 +866,11 @@ def check_stacked_joints(doc):
             if body is part or not closed_outline(body):
                 continue
             reach = max(part.stroke_width, body.stroke_width)
+            # an attached part (tail, tab, pointer) has two separate base points on the
+            # body and sticks out of it; a loop that returns to its start, or a shape
+            # lying inside the body, is something else
+            if dist(ends[0], ends[1]) <= reach or box_contains(body.bbox, part.bbox, reach):
+                continue
             if all(near_outline(p, body, reach) for p in ends):
                 doc.add(WARN, "stacked-joint", f"{part.label} on {body.label}",
                         "open stroked part is attached to a stroked shape by overlapping it; the body's stroke "
@@ -925,13 +941,16 @@ ALIGN_KEYS = (("left", lambda b: b[0]), ("right", lambda b: b[2]), ("top", lambd
 def check_alignment(doc):
     limit = NEAR_ALIGN_RATIO * doc.size
     found = []
-    for i, a in enumerate(doc.shapes):
-        for b in doc.shapes[i + 1:]:
-            if not a.bbox or not b.bbox:
-                continue
+    # free bezier shapes are placed by eye on purpose (illustrations, organic marks);
+    # their bounding boxes almost lining up is noise, not a defect
+    geometric = [s for s in doc.shapes if s.bbox and not s.organic]
+    for i, a in enumerate(geometric):
+        for b in geometric[i + 1:]:
+            smaller = min(max(box[2] - box[0], box[3] - box[1]) for box in (a.bbox, b.bbox))
+            pair_limit = min(limit, NEAR_ALIGN_SHAPE_RATIO * smaller)
             for name, key in ALIGN_KEYS:
                 delta = abs(key(a.bbox) - key(b.bbox))
-                if NEAR_ALIGN_MIN < delta <= limit:
+                if NEAR_ALIGN_MIN < delta <= pair_limit:
                     found.append((f"{a.label} / {b.label}", name, delta))
                     break
     for where, name, delta in found[:MAX_PAIR_REPORTS]:
