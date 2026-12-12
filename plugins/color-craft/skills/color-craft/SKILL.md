@@ -64,7 +64,7 @@ python3 scripts/contrast.py --pairs pairs.txt
 python3 scripts/cvd.py C1 C2 C3 ...
 ```
 
-`theme.py` already prints a contrast report for every pair it promises. WCAG 2 decides pass or fail. APCA is printed next to it as advice, because WCAG 2 overrates contrast between dark colors; when the two disagree, say so. Fix every failure (`--fix` suggests the nearest passing color) or tell the user plainly which pair fails and why you left it.
+`theme.py` already prints a contrast report for every pair it promises. WCAG 2 decides pass or fail. APCA is printed next to it as advice, because WCAG 2 overrates contrast between dark colors; pairs that pass WCAG 2 but sit under APCA Lc 60 (text) or 45 (ui) are marked `<- apca weak` and summed up in one note per mode. Pass that note on: name the weak pairs, which are usually dark-mode muted and status text. Fix every failure (`--fix` suggests the nearest passing color) or tell the user plainly which pair fails and why you left it.
 
 Run `cvd.py` only on colors that must be distinguished from each other: chart series, status colors, tags. Not on a whole theme.
 

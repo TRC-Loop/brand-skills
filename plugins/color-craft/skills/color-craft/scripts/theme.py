@@ -29,6 +29,8 @@ SUBTLE_CHROMA_SHARE = 0.3
 # hsl recipe, lightness in percent
 HSL_PRIMARY_SAT, HSL_PRIMARY_LIGHT = 85, 62
 HSL_NEUTRAL_SAT = 10
+APCA_TEXT_FLOOR = 60  # apca lc below this is weak for text, even when wcag 2 passes
+APCA_UI_FLOOR = 45  # same for borders, focus rings and other non-text
 HSL_STEP = 4
 HSL_BORDER_STEP = 6
 HSL_BG = {ex.LIGHT: 96, ex.DARK: 8}
@@ -236,11 +238,23 @@ def report(modes):
     failures = 0
     for mode, tokens in modes.items():
         print(f"# contrast, {mode}", file=sys.stderr)
+        weak = []
         for fg, bg, need in pairs_for(tokens):
             ratio, lc = cl.wcag_ratio(tokens[fg], tokens[bg]), cl.apca(tokens[fg], tokens[bg])
             ok = ratio >= need
             failures += 0 if ok else 1
-            print(f"#   {'ok  ' if ok else 'FAIL'} {fg} on {bg}: {ratio:.2f}:1 (needs {need}:1), apca lc {lc:.0f}",
+            # wcag 2 passes some pairs apca rates as weak (mid-tone colors, light text on dark).
+            # flag them so the disagreement gets reported instead of hidden behind "ok"
+            apca_floor = APCA_TEXT_FLOOR if need >= cl.WCAG_TEXT else APCA_UI_FLOOR
+            if ok and abs(lc) < apca_floor:
+                weak.append(fg)
+            flag = "  <- apca weak" if ok and abs(lc) < apca_floor else ""
+            print(f"#   {'ok  ' if ok else 'FAIL'} {fg} on {bg}: {ratio:.2f}:1 (needs {need}:1), apca lc {lc:.0f}{flag}",
+                  file=sys.stderr)
+        if weak:
+            names = ", ".join(dict.fromkeys(weak))
+            print(f"#   note wcag 2 passes but apca rates {len(weak)} pair(s) weak (under lc {APCA_TEXT_FLOOR} for text, "
+                  f"{APCA_UI_FLOOR} for ui): {names}. tell the user; raise their contrast if apca matters to them",
                   file=sys.stderr)
         for note in advice(tokens):
             print(f"#   note {note}", file=sys.stderr)

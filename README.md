@@ -16,6 +16,15 @@ Then install a skill:
 /plugin install <skill-name>@brand-skills
 ```
 
+## Plugins
+
+| Plugin | What it does |
+|---|---|
+| `svg-craft` | Draw clean, defect-free SVGs: computed geometry, a linter, a rendered contact sheet, an optimizer |
+| `color-craft` | Themes, scales, harmonies, gradients and chart palettes in OKLCH, with WCAG, APCA and color-blind checks |
+
+Both need Python 3.8+ (standard library only). For rendered previews install `rsvg-convert` (librsvg) or `pip install cairosvg`.
+
 ## Layout
 
 Each skill ships as its own plugin, so people can install only the ones they want.
