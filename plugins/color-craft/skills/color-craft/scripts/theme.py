@@ -144,6 +144,10 @@ def semantic_tokens(mode, tokens):
 
 def oklch_theme(seed, neutral_chroma, keep, mono):
     modes, notes = {}, []
+    if cl.is_gray(seed) and neutral_chroma:
+        # the hue of a gray is noise (0, which is pink); tinting toward it invents a color
+        neutral_chroma = 0.0
+        notes.append("seed is a gray with no hue, so neutrals stay pure gray; pass a colored seed to tint them")
     for mode in (LIGHT_MODE, DARK_MODE):
         tokens = neutrals(mode, seed.h, neutral_chroma)
         primary, moved = primary_tokens(mode, seed, tokens, keep, mono)
@@ -162,28 +166,28 @@ def hsl_color(hue, sat, light):
     return cl.from_hsl(hue, sat / 100, light / 100)
 
 
-def hsl_muted(hue, surface, direction):
+def hsl_muted(hue, neutral_sat, surface, direction):
     """step hsl lightness until muted text reaches 4.5:1 on the furthest surface."""
     light = 50
     while 0 < light < 100:
-        candidate = hsl_color(hue, HSL_NEUTRAL_SAT, light)
+        candidate = hsl_color(hue, neutral_sat, light)
         if cl.wcag_ratio(candidate, surface) >= cl.WCAG_TEXT:
             return candidate
         light += direction
-    return hsl_color(hue, HSL_NEUTRAL_SAT, light)
+    return hsl_color(hue, neutral_sat, light)
 
 
-def hsl_mode(mode, hue, sat, light):
+def hsl_mode(mode, hue, sat, light, neutral_sat=HSL_NEUTRAL_SAT):
     step = -1 if mode == ex.LIGHT else 1
     bg = HSL_BG[mode]
 
     def neutral(lightness):
-        return hsl_color(hue, HSL_NEUTRAL_SAT, lightness)
+        return hsl_color(hue, neutral_sat, lightness)
 
     tokens = {"background": neutral(bg), "card": neutral(bg + step * HSL_STEP),
               "secondary": neutral(bg + step * 2 * HSL_STEP),
               "border": neutral(bg + step * (2 * HSL_STEP + HSL_BORDER_STEP)), "text": neutral(HSL_TEXT[mode])}
-    tokens["text-muted"] = hsl_muted(hue, tokens["secondary"], step)
+    tokens["text-muted"] = hsl_muted(hue, neutral_sat, tokens["secondary"], step)
     tokens["primary"] = hsl_color(hue, sat, light)
     tokens["on-primary"] = cl.best_on(tokens["primary"])
     for name, semantic_hue in HSL_SEMANTIC_HUES.items():
@@ -194,9 +198,15 @@ def hsl_mode(mode, hue, sat, light):
 
 def hsl_theme(seed, sat, light):
     hue = cl.to_hsl(seed)[0]
-    modes = {mode: hsl_mode(mode, hue, sat, light) for mode in (ex.LIGHT, ex.DARK)}
-    notes = [f"hsl method: hue {hue:.0f}, neutrals at saturation {HSL_NEUTRAL_SAT}, surfaces step by {HSL_STEP}",
-             "hsl lightness is not perceptually even; trust the contrast report over the numbers"]
+    neutral_sat = HSL_NEUTRAL_SAT
+    notes = []
+    if cl.is_gray(seed):
+        # a gray has no hue; hsl reports 0 (red), which would tint everything pink
+        sat, neutral_sat = 0, 0
+        notes.append("seed is a gray with no hue, so primary and neutrals stay gray; pass a colored seed for an accent")
+    modes = {mode: hsl_mode(mode, hue, sat, light, neutral_sat) for mode in (ex.LIGHT, ex.DARK)}
+    notes += [f"hsl method: hue {hue:.0f}, neutrals at saturation {neutral_sat}, surfaces step by {HSL_STEP}",
+              "hsl lightness is not perceptually even; trust the contrast report over the numbers"]
     return modes, notes
 
 

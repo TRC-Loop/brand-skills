@@ -40,6 +40,7 @@ RADIX_JOBS = {1: "app background", 2: "subtle background", 3: "ui element backgr
 MATERIAL_TONES = (0, 4, 6, 10, 12, 17, 20, 22, 24, 30, 40, 50, 60, 70, 80, 87, 90, 92, 94, 95, 96, 98, 99, 100)
 MATERIAL_MIN_PRIMARY_CHROMA = 0.13
 MATERIAL_SECONDARY_CHROMA = 0.045
+MATERIAL_SECONDARY_SHARE = 0.5  # secondary never exceeds half the primary chroma at the same tone
 MATERIAL_TERTIARY_CHROMA = 0.07
 MATERIAL_TERTIARY_HUE_SHIFT = 60
 MATERIAL_NEUTRAL_CHROMA = 0.012
@@ -121,6 +122,11 @@ def radix_scale(seed, dark=False):
 
 def material_palettes(seed):
     """key palettes as (hue, chroma). tones are cie l*, so tone gaps map to contrast."""
+    if cl.is_gray(seed):
+        # a gray seed has no hue (it reads as 0, pink); boosting its chroma would invent
+        # a brand color. keep every key palette gray, only error stays red
+        return {"primary": (0.0, 0.0), "secondary": (0.0, 0.0), "tertiary": (0.0, 0.0),
+                "neutral": (0.0, 0.0), "neutral-variant": (0.0, 0.0), "error": MATERIAL_ERROR}
     return {
         "primary": (seed.h, max(seed.c, MATERIAL_MIN_PRIMARY_CHROMA)),
         "secondary": (seed.h, MATERIAL_SECONDARY_CHROMA),
@@ -131,21 +137,29 @@ def material_palettes(seed):
     }
 
 
+def palette_tone(palettes, name, tone):
+    """one tone of a key palette. secondary shares the primary hue, and near white or black
+    the gamut squeezes both to the same chroma, which made secondary-container identical
+    to primary-container. cap secondary at a share of what primary reaches at that tone."""
+    hue, chroma = palettes[name]
+    if name == "secondary":
+        primary = cl.at_tone(*palettes["primary"], tone)
+        chroma = min(chroma, primary.c * MATERIAL_SECONDARY_SHARE)
+    return cl.at_tone(hue, chroma, tone)
+
+
 def material_tones(seed):
-    tokens = {}
-    for name, (hue, chroma) in material_palettes(seed).items():
-        for tone in MATERIAL_TONES:
-            tokens[f"{name}-{tone}"] = cl.at_tone(hue, chroma, tone)
-    return tokens
+    palettes = material_palettes(seed)
+    return {f"{name}-{tone}": palette_tone(palettes, name, tone)
+            for name in palettes for tone in MATERIAL_TONES}
 
 
 def material_roles(seed):
     palettes = material_palettes(seed)
     light, dark = {}, {}
     for role, (palette, light_tone, dark_tone) in MATERIAL_ROLES.items():
-        hue, chroma = palettes[palette]
-        light[role] = cl.at_tone(hue, chroma, light_tone)
-        dark[role] = cl.at_tone(hue, chroma, dark_tone)
+        light[role] = palette_tone(palettes, palette, light_tone)
+        dark[role] = palette_tone(palettes, palette, dark_tone)
     return {ex.LIGHT: light, ex.DARK: dark}
 
 
@@ -178,9 +192,11 @@ def build(args):
         return {ex.BASE: named(steps, args.name)}, [note]
     if args.style == "radix":
         return build_radix(seed, args.name, args.mode)
+    gray = (["seed is a gray with no hue, so primary, secondary and tertiary are the same gray scale; "
+             "pass a colored seed for an accent"] if cl.is_gray(seed) else [])
     if args.roles:
-        return material_roles(seed), ["material-style roles computed in oklch with cie tone; close to, not identical with, google's hct"]
-    return {ex.BASE: material_tones(seed)}, ["tone is cie l*: a gap of 50 tones gives at least 4.5:1, a gap of 40 at least 3:1"]
+        return material_roles(seed), gray + ["material-style roles computed in oklch with cie tone; close to, not identical with, google's hct"]
+    return {ex.BASE: material_tones(seed)}, gray + ["tone is cie l*: a gap of 50 tones gives at least 4.5:1, a gap of 40 at least 3:1"]
 
 
 def main():

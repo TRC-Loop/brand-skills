@@ -105,9 +105,14 @@ def main():
     ex.add_output_args(parser)
     args = parser.parse_args()
     try:
-        tokens = build(cl.parse(args.seed), args.scheme, args.wheel, args.angle)
+        seed = cl.parse(args.seed)
     except cl.ColorError as exc:
         ex.fail(exc)
+    if cl.is_gray(seed) and args.scheme != "mono":
+        # rotating the hue of a gray returns the same gray every time
+        ex.fail(f"{args.seed} is a gray with no hue, so a {args.scheme} harmony would repeat it; "
+                "pick a colored seed, or use --scheme mono for tints and shades")
+    tokens = build(seed, args.scheme, args.wheel, args.angle)
     ex.emit(ex.new_palette({ex.BASE: tokens}, seed=args.seed, scheme=args.scheme, wheel=args.wheel), args)
     print(f"# {lightness_note(tokens)}", file=sys.stderr)
     print(f"# {USAGE_HINT}", file=sys.stderr)

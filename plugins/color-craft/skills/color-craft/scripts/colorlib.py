@@ -175,7 +175,18 @@ def gamut_map(color):
 def to_srgb(color):
     """gamma srgb floats in 0..1, gamut mapped."""
     linear = to_linear(gamut_map(color))
-    return tuple(min(1.0, max(0.0, linear_to_srgb(min(1.0, max(0.0, v))))) for v in linear)
+    rgb = tuple(min(1.0, max(0.0, linear_to_srgb(min(1.0, max(0.0, v))))) for v in linear)
+    if is_gray(color):
+        # float noise can put r, g, b on different sides of a rounding boundary
+        # (#777676 instead of #767676); a gray must come out as a pure gray
+        mean = sum(rgb) / 3
+        rgb = (mean, mean, mean)
+    return rgb
+
+
+def is_gray(color):
+    """no usable hue: the hue angle of such a color is noise and must not be built on."""
+    return color.c < ACHROMATIC_CHROMA
 
 
 def to_rgb8(color):
