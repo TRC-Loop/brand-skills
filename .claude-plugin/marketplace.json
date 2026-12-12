@@ -7,5 +7,13 @@
     "description": "Branding, logo and SVG skills for Claude Code",
     "version": "0.1.0"
   },
-  "plugins": []
+  "plugins": [
+    {
+      "name": "svg-craft",
+      "source": "./plugins/svg-craft",
+      "description": "Draw clean, defect-free SVGs (icons, logos, illustrations, diagrams) with computed geometry, a linter, a rendered contact sheet and an optimizer",
+      "version": "0.1.0",
+      "category": "design"
+    }
+  ]
 }
