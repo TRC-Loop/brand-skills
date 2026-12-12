@@ -100,19 +100,19 @@ def label(x, y, text, color):
             f'fill="{color}">{text}</text>')
 
 
-def size_row(root, view, sizes, theme, y):
+def size_row(root, view, sizes, theme, x0, y):
     """one row of the svg at each size on a themed strip, returns (markup, width, height)."""
     tallest = max(fit(view, s)[1] for s in sizes)
     height = tallest + LABEL_HEIGHT + 2 * PAD
-    parts, x = [], PAD
+    parts, x = [], x0 + PAD
     for size in sizes:
         w, h = fit(view, size)
         parts.append(label(x, y + PAD + LABEL_SIZE, f"{size}px", theme["label"]))
         parts.append(nested(root, x, y + PAD + LABEL_HEIGHT + (tallest - h), w, h))
         x += max(w, 40) + PAD
-    strip = f'<rect x="0" y="{y}" width="{{W}}" height="{height}" fill="{theme["bg"]}"/>'
+    strip = f'<rect x="{x0:.2f}" y="{y}" width="{{C}}" height="{height}" fill="{theme["bg"]}"/>'
     group = f'<g color="{theme["ink"]}">{"".join(parts)}</g>'
-    return strip + group, x, height
+    return strip + group, x - x0, height
 
 
 def zoom_tile(backend, raw, view, size, x, y):
@@ -132,24 +132,32 @@ def build_sheet(path, sizes, large, zoom, backend):
         raw = handle.read()
     root = read_root(path)
     view = view_size(root)
-    body, width, y = [], 0, 0
-    for theme in (LIGHT, DARK):
-        markup, row_width, row_height = size_row(root, view, sizes, theme, y)
-        body.append(markup)
-        width, y = max(width, row_width), y + row_height
+    # layout: the large view fills the left column; the light and dark size rows and
+    # the zoom tiles stack in the right column, so no strip runs across empty space
     large_w, large_h = fit(view, large)
-    large_y = y
-    body.append(f'<rect x="0" y="{y}" width="{{W}}" height="{large_h + 2 * PAD}" fill="{LIGHT["bg"]}"/>')
-    body.append(f'<g color="{LIGHT["ink"]}">{nested(root, PAD, y + PAD, large_w, large_h)}</g>')
-    x = large_w + 2 * PAD
+    col_x = large_w + 2 * PAD
+    rows, col_w, y = [], 0, 0
+    for theme in (LIGHT, DARK):
+        markup, row_width, row_height = size_row(root, view, sizes, theme, col_x, y)
+        rows.append(markup)
+        col_w, y = max(col_w, row_width), y + row_height
+    tiles, x, tiles_h = [], col_x + PAD, 0
     if zoom:
         for size in sizes[:ZOOM_SIZES]:
-            markup, w, _ = zoom_tile(backend, raw, view, size, x, large_y + PAD)
-            body.append(markup)
-            x += w + PAD
-    width = max(width, x)
-    height = y + large_h + 2 * PAD
-    inner = "".join(body).replace("{W}", f"{width:.0f}")
+            markup, w, h = zoom_tile(backend, raw, view, size, x, y + PAD)
+            tiles.append(markup)
+            x, tiles_h = x + w + PAD, max(tiles_h, h)
+        col_w = max(col_w, x - col_x)
+    width = col_x + col_w
+    height = max(large_h + 2 * PAD, y + (tiles_h + 2 * PAD if tiles else 0))
+    body = [f'<rect x="0" y="0" width="{col_x:.2f}" height="{height:.0f}" fill="{LIGHT["bg"]}"/>',
+            f'<g color="{LIGHT["ink"]}">{nested(root, PAD, PAD, large_w, large_h)}</g>']
+    body += rows
+    if tiles:
+        body.append(f'<rect x="{col_x:.2f}" y="{y}" width="{col_w:.2f}" height="{height - y:.2f}" '
+                    f'fill="{LIGHT["bg"]}"/>')
+        body += tiles
+    inner = "".join(body).replace("{C}", f"{col_w:.2f}")
     return (f'<svg xmlns="{SVG_NS}" xmlns:xlink="{XLINK_NS}" width="{width:.0f}" height="{height:.0f}">'
             f'<rect width="100%" height="100%" fill="{SHEET_BG}"/>{inner}</svg>')
 
