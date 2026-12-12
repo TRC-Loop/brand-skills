@@ -77,12 +77,12 @@ If anything looks off, fix it and go back to step 4. Do not deliver an SVG you h
 
 ```bash
 python3 scripts/optimize.py drawing.svg --mode readable   # or min, or both
-awk -f scripts/stats.awk drawing.svg
+LC_ALL=C awk -f scripts/stats.awk drawing.opt.svg
 ```
 
-`optimize.py` rounds numbers (2 decimals, `--precision` to change), strips comments, metadata, editor attributes, empty groups and default values, and parses path data properly. `--mode both` writes `name.svg` and `name.min.svg`. Lint the optimized file once more, since rounding can open a gap.
+`optimize.py` rounds numbers (2 decimals, `--precision` to change), strips comments, metadata, editor attributes, empty groups and default values, and parses path data properly. It never overwrites the source: without `-o`, readable mode writes `drawing.opt.svg` and min mode writes `drawing.min.svg` (`--mode both` writes both). With `-o out.svg --mode both` you get `out.svg` and `out.min.svg`. It prints the paths it wrote; lint and deliver those files, not the source. Lint the optimized file once more, since rounding can open a gap.
 
-`awk -v p=2 -f scripts/round.awk in.svg > out.svg` is a dependency-free rounder for quick jobs. It leaves path data with glued arc flags alone; use `optimize.py` for minified input.
+`LC_ALL=C awk -v p=2 -f scripts/round.awk in.svg > out.svg` is a dependency-free rounder for quick jobs. Keep the `LC_ALL=C`: in a decimal-comma locale (German, French and others) awk misreads numbers, so the script refuses to run without it. It leaves path data with glued arc flags alone; use `optimize.py` for minified input.
 
 Deliver the SVG with one line on what was checked. Mention any warning you chose to keep.
 

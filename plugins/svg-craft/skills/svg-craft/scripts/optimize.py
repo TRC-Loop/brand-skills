@@ -2,7 +2,9 @@
 """clean up and shrink an svg without changing how it renders.
 
 usage: optimize.py in.svg [-o out.svg] [--mode readable|min|both] [--precision 2]
-mode both writes <name>.svg (readable) and <name>.min.svg.
+without -o: readable writes <name>.opt.svg, min writes <name>.min.svg, both writes both.
+the source file is never overwritten. with -o and mode both, -o is the base name:
+-o out.svg writes out.svg (readable) and out.min.svg.
 """
 import argparse
 import os

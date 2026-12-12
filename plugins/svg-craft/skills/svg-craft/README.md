@@ -25,9 +25,13 @@ Miter spikes, unclosed paths, kinked curves, clipped strokes, stretched strokes,
 python3 scripts/lint.py file.svg              # geometry and composition checks
 python3 scripts/render.py file.svg            # contact sheet png for visual review
 python3 scripts/optimize.py file.svg --mode both   # readable + minified
-awk -f scripts/stats.awk file.svg             # quick facts
-awk -v p=2 -f scripts/round.awk file.svg      # dependency-free decimal rounding
+LC_ALL=C awk -f scripts/stats.awk file.svg           # quick facts
+LC_ALL=C awk -v p=2 -f scripts/round.awk file.svg    # dependency-free decimal rounding
 ```
+
+`optimize.py` never overwrites its input: it writes `file.opt.svg` and/or `file.min.svg`, or the path given with `-o`.
+
+Keep `LC_ALL=C` on the awk scripts. In a decimal-comma locale awk misreads `28.4` as `28`; `round.awk` refuses to run there rather than corrupt the file.
 
 They work without Claude too.
 

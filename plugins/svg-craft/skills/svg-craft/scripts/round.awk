@@ -1,12 +1,21 @@
 #!/usr/bin/awk -f
 # round decimals inside svg geometry attributes. posix awk, no extensions.
-# usage: awk -v p=2 -f round.awk in.svg > out.svg
+# usage: LC_ALL=C awk -v p=2 -f round.awk in.svg > out.svg
+# LC_ALL=C matters: in a decimal-comma locale awk misreads and misprints numbers.
 # only touches the attributes listed in ATTRS, so ids, colors and text stay as they are.
 # limits: path data with arc flags glued to a number ("01.5") is left untouched when
 # detected, and "11.5" cannot be detected at all. for minified path data use
 # optimize.py, which parses the path properly.
 
 BEGIN {
+    # awk follows LC_NUMERIC: under a comma locale (de_DE and others) "28.4" reads
+    # as 28 and prints as "28,00", which corrupts the geometry. refuse to run.
+    probe = "1.5"
+    if (probe + 0 != 3 / 2 || sprintf("%.1f", 3 / 2) != "1.5") {
+        print "round.awk: the numeric locale uses a decimal comma; run with LC_ALL=C awk ..." > "/dev/stderr"
+        bad_locale = 1
+        exit 2
+    }
     if (p == "") p = 2
     ATTRS = "d points viewBox transform x y x1 y1 x2 y2 cx cy r rx ry width height stroke-width font-size offset opacity"
     count = split(ATTRS, names, " ")
@@ -48,6 +57,7 @@ function attr_name(text, pos,    i, ch) {
 { doc = doc $0 "\n" }
 
 END {
+    if (bad_locale) exit 2
     out = ""
     while (match(doc, /="[^"]*"/)) {
         # keep the match position, round_value calls match again
