@@ -26,16 +26,34 @@ MANY_HUES = 6
 HUE_BUCKET = 30
 RAW_SHARE_WARN = 0.5
 NOTATION_NAMES = (("#", "hex"), ("rgb", "rgb"), ("hsl", "hsl"), ("okl", "oklch/oklab"))
+SOURCE_EXTENSIONS = {".css", ".scss", ".sass", ".less", ".styl", ".html", ".htm", ".svg", ".vue", ".svelte",
+                     ".astro", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".json", ".kt", ".swift",
+                     ".dart", ".go", ".py", ".rb", ".php", ".xml"}
+SKIP_DIRS = {"node_modules", "dist", "build", "out", "vendor", "coverage", "__pycache__", "target"}
 
 
 def notation_of(literal):
     return next(name for prefix, name in NOTATION_NAMES if literal.lower().startswith(prefix))
 
 
+def expand(paths):
+    """files as given, plus every source file under any directory given. shell globs
+    like src/**/*.css only recurse in zsh or with bash globstar, so accept folders."""
+    for path in paths:
+        if not os.path.isdir(path):
+            yield path
+            continue
+        for folder, dirs, names in os.walk(path):
+            dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
+            for name in sorted(names):
+                if os.path.splitext(name)[1].lower() in SOURCE_EXTENSIONS:
+                    yield os.path.join(folder, name)
+
+
 def scan(paths):
     """count color literals and note whether each use defines a variable."""
     uses, raw, notations = Counter(), 0, Counter()
-    for path in paths:
+    for path in expand(paths):
         with open(path, encoding="utf-8", errors="replace") as handle:
             for line in handle:
                 for match in COLOR_RE.finditer(line):

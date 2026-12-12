@@ -41,7 +41,7 @@ All scripts live in `scripts/`, need only Python 3.8+, and accept hex, `rgb()`, 
 | Gradient | `python3 scripts/gradient.py "#ff0080" "#7928ca" --space oklch --preview g.png` |
 | Chart palette | `python3 scripts/dataviz.py categorical --set okabe-ito --n 5` |
 | Convert one color | `python3 scripts/convert.py "oklch(70% 0.2 150)"` |
-| Audit a codebase | `python3 scripts/audit.py src/**/*.css` |
+| Audit a codebase | `python3 scripts/audit.py src/` (folders are walked; `node_modules`, `dist`, `build` and dot folders are skipped) |
 
 Each script prints notes on stderr (what it adjusted and why). Read them and pass the relevant ones on to the user.
 

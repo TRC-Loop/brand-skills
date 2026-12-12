@@ -30,6 +30,7 @@ GRAIN_OPACITY = 0.08
 GRAIN_FREQUENCY = 0.8
 PREVIEW_WIDTH, STRIP_HEIGHT, LABEL_HEIGHT, PAD = 720, 56, 18, 16
 PREVIEW_BG, PREVIEW_INK = "#ffffff", "#333333"
+PREVIEW_STOPS = 129  # one stop every ~5px across the strip
 
 GRAIN_SNIPPET = f"""/* grain: breaks up banding and adds texture. keep it subtle. */
 <svg width="0" height="0" aria-hidden="true">
@@ -154,7 +155,9 @@ def preview_svg(colors, longer, easing, count):
     rows, y = [], PAD
     defs = []
     for space in SPACES:
-        stops = baked_stops(colors, max(count, 33), space, longer, easing)
+        # with few stops the straight segments between them show as faint mach bands,
+        # which reads as banding that the real gradient does not have
+        stops = baked_stops(colors, max(count, PREVIEW_STOPS), space, longer, easing)
         defs.append(svg_gradient(stops, f"g-{space}"))
         rows.append(f'<text x="{PAD}" y="{y + 12}" font-family="sans-serif" font-size="12" fill="{PREVIEW_INK}">{space}</text>')
         rows.append(f'<rect x="{PAD}" y="{y + LABEL_HEIGHT}" width="{PREVIEW_WIDTH - 2 * PAD}" height="{STRIP_HEIGHT}" fill="url(#g-{space})"/>')
