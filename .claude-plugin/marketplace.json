@@ -14,6 +14,13 @@
       "description": "Draw clean, defect-free SVGs (icons, logos, illustrations, diagrams) with computed geometry, a linter, a rendered contact sheet and an optimizer",
       "version": "0.1.0",
       "category": "design"
+    },
+    {
+      "name": "color-craft",
+      "source": "./plugins/color-craft",
+      "description": "Choose, generate, check and export color: themes, scales, harmonies, gradients and chart palettes, computed in OKLCH with WCAG, APCA and color-blind checks",
+      "version": "0.1.0",
+      "category": "design"
     }
   ]
 }
