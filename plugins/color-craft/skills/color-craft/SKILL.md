@@ -20,7 +20,8 @@ One round of questions, then no more interruptions. Skip what the user already s
 - **Starting point:** brand color or hue, plus any colors that are fixed and must not change.
 - **Method:** OKLCH (default) or the HSL offset method (quick, predictable, less even).
 - **Shape:** semantic roles, Tailwind 50-950, Radix 1-12, Material tones, or several. Light, dark or both (default both).
-- **Export:** format (CSS variables, Tailwind v4, design tokens JSON, SCSS, TypeScript, Kotlin, Go) and notation (hex, rgb, hsl, oklch). Always ask; do not guess the format.
+- **Export:** format (CSS variables, Tailwind v4, design tokens JSON, SCSS, TypeScript, Kotlin, Go) and notation (hex, rgb, hsl, oklch). Always ask; do not guess the format. For web output with a vivid brand, offer Display P3 values (`--p3`).
+- **Existing light theme, no dark mode?** Derive the dark mode from it with `darkmode.py` instead of starting over, so the light mode stays untouched.
 - **Accessibility checks:** WCAG 2 AA (default), AAA, or skip. Also whether to run the color-blind check on colors that must be told apart.
 
 If the user skips the checks, do not run them, do not claim the result is accessible, and say in one line at delivery that contrast was not checked.
@@ -39,7 +40,10 @@ All scripts live in `scripts/`, need only Python 3.8+, and accept hex, `rgb()`, 
 | Material tones or roles | `python3 scripts/scale.py "#3b82f6" --style material [--roles]` |
 | Harmony | `python3 scripts/harmony.py "#3b82f6" --scheme triadic --wheel oklch` |
 | Gradient | `python3 scripts/gradient.py "#f97316" "#e11d48" --space oklch --preview g.png` |
+| Dark mode for an existing light palette | `python3 scripts/darkmode.py src/tokens.css --dark class` (also .json or `name=color` pairs) |
+| Wide-gamut (P3) values | add `--p3` to any generator (css, tailwind, json) |
 | Chart palette | `python3 scripts/dataviz.py categorical --set okabe-ito --n 5` |
+| Chart ramp from the brand | `python3 scripts/dataviz.py sequential --seed "#3b82f6" --n 7` |
 | Convert one color | `python3 scripts/convert.py "oklch(70% 0.2 150)"` |
 | Audit a codebase | `python3 scripts/audit.py src/` (folders are walked; `node_modules`, `dist`, `build` and dot folders are skipped) |
 

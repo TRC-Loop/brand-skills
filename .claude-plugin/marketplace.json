@@ -19,7 +19,7 @@
       "name": "color-craft",
       "source": "./plugins/color-craft",
       "description": "Choose, generate, check and export color: themes, scales, harmonies, gradients and chart palettes, computed in OKLCH with WCAG, APCA and color-blind checks",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "category": "design"
     },
     {

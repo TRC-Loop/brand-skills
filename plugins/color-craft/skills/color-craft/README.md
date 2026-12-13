@@ -12,14 +12,15 @@ Colors are computed in OKLCH, checked for contrast (WCAG 2, with APCA as advice)
 | Tailwind 50-950, Radix 1-12, Material tones and roles | `scale.py` |
 | Complementary, analogous, triadic and other harmonies on the OKLCH, HSL or RYB wheel | `harmony.py` |
 | Gradients: interpolation space, baked stops, easing, scrims, banding estimate, grain | `gradient.py` |
-| Chart palettes: categorical, sequential, diverging | `dataviz.py` |
+| Dark mode derived from an existing light palette (CSS, JSON or pairs) | `darkmode.py` |
+| Chart palettes: categorical, sequential, diverging; ramps from a brand color | `dataviz.py` |
 | Contrast: WCAG 2 pass or fail, APCA advice, nearest passing fix | `contrast.py` |
 | Color-blind simulation and confusable pairs | `cvd.py` |
 | Conversion between hex, rgb, hsl, oklch, display-p3 | `convert.py` |
 | Preview sheet with swatches and a ui mock | `preview.py` |
-| Audit of the colors used in a codebase | `audit.py`, `colors.awk` |
+| Audit of the colors used in a codebase, including generated-look habits | `audit.py`, `colors.awk` |
 
-Exports: CSS variables, Tailwind v4, design tokens JSON (DTCG 2025.10), SCSS, TypeScript, Kotlin, Go. Notations: hex, rgb, hsl, oklch.
+Exports: CSS variables, Tailwind v4, design tokens JSON (DTCG 2025.10), SCSS, TypeScript, Kotlin, Go. Notations: hex, rgb, hsl, oklch. `--p3` adds Display P3 values for vivid tokens (CSS, Tailwind, JSON).
 
 ## Install
 

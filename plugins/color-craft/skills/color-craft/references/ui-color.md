@@ -101,6 +101,28 @@ Dark mode is a second design, not an inversion.
 - **Check with APCA.** WCAG 2 ratios overstate contrast between dark colors: a pair can pass 4.5:1 and still be hard to read. `contrast.py` flags this.
 - **Images and illustrations:** consider dimming slightly; large bright areas glare in a dark interface.
 
+### Adding dark mode to an existing light theme
+
+`darkmode.py` reads the light tokens (a CSS file with custom properties, palette JSON, or `name=color` pairs) and writes a dark block with the same names, in each token's own notation (shadcn's bare `222.2 84% 4.9%` included):
+
+```bash
+python3 scripts/darkmode.py src/globals.css --dark class -o dark.css
+```
+
+It sorts each token into a role and maps it by the rules above:
+
+| Role | Found by | Dark value |
+|---|---|---|
+| Background | name (`background`, `bg`, `page` ...) or `--background NAME` | L 0.165, the light background's tint |
+| Surface | light (L 0.85 or more): cards, muted fills, subtle tints, light borders | above the dark background by twice its light-mode distance, so whatever stood out still does, and elevated layers are lighter |
+| Fill | has an `on-x` / `x-foreground` partner, or is colored but under 3:1 on the page | L held in 0.62 to 0.80, chroma times 0.9 |
+| State | `x-hover`, `x-active`, `x-pressed`, `x-selected` of a fill | the same distance from its fill, still moving away from the fill's text |
+| Text on a fill | `on-x`, `x-foreground` | the same contrast against the dark fill as against the light one; flips between light and dark text as needed |
+| Ink | everything else: text, muted text, icons, colored text, borders | the same WCAG ratio against the dark background as against the light one, so hierarchy and pass levels carry over |
+| Overlay | translucent neutrals such as `rgba(0,0,0,.08)` | black becomes white at the same opacity |
+
+It prints every token with its role and the ratio before and after, and names any token that drops below the WCAG level it passed in light mode (very high ratios are capped, because text stops at L 0.93). Look at the result with `preview.py` before shipping; contrast carries over, taste does not.
+
 ## 8. The HSL offset method
 
 `theme.py --method hsl`. One hue, fixed offsets:
