@@ -1,0 +1,10 @@
+{
+  "name": "prose-craft",
+  "description": "Write and edit prose that reads like a person with something specific to say: checks for stock phrases, overused model vocabulary, formulaic structures, hidden characters and chatbot leftovers, with voice matching and seven languages",
+  "version": "1.0.0",
+  "author": {
+    "name": "Arne K."
+  },
+  "license": "MIT",
+  "keywords": ["writing", "editing", "copy", "style", "documentation", "commit-messages"]
+}

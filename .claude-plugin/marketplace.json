@@ -28,6 +28,13 @@
       "description": "Choose, size, space, load, check and design type: font picking beyond the overused defaults, type scales, kerning checks, self-hosted web fonts, a CSS typography linter and a font builder",
       "version": "1.0.0",
       "category": "design"
+    },
+    {
+      "name": "prose-craft",
+      "source": "./plugins/prose-craft",
+      "description": "Write and edit prose that reads like a person with something specific to say: checks for stock phrases, overused model vocabulary, formulaic structures, hidden characters and chatbot leftovers, with voice matching and seven languages",
+      "version": "1.0.0",
+      "category": "writing"
     }
   ]
 }
