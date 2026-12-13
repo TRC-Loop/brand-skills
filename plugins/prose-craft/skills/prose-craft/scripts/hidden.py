@@ -51,6 +51,11 @@ CHARACTERS = {
     0x2029: (WARN, "line-separator", "paragraph separator", "\n\n"),
 }
 BIDI = set(range(0x202A, 0x202F)) | set(range(0x2066, 0x206A)) | {0x200E, 0x200F, 0x061C}
+BIDI_OVERRIDES = {0x202D, 0x202E}
+# hebrew, arabic, syriac, thaana, nko and their presentation forms; built from code points so the source stays ascii
+RTL_LETTER = re.compile("[%s-%s%s-%s%s-%s]" % (chr(0x0590), chr(0x08FF), chr(0xFB1D), chr(0xFDFF), chr(0xFE70), chr(0xFEFC)))
+TAG_FIRST, TAG_LAST = 0xE0000, 0xE007F
+TAG_RUN = re.compile("[%s-%s]+" % (chr(TAG_FIRST), chr(TAG_LAST)))
 NOTES = {
     "zero-width": "invisible characters with no width. they break search, word counts and identifiers",
     "zero-width-joiner": "joiner characters. needed inside emoji and some scripts (persian, indic); a leftover anywhere else",
@@ -63,6 +68,9 @@ NOTES = {
     "line-separator": "unicode line or paragraph separators instead of newlines. many tools ignore them",
     "bidi-control": "bidirectional control characters. they can make text display in a different order than it is stored "
                     "(the 'trojan source' trick). remove unless the text mixes right-to-left script on purpose",
+    "bidi-in-rtl-text": "bidirectional embeddings, isolates or marks in text with right-to-left script. usually there on purpose "
+                        "to set latin words inside hebrew or arabic; kept by --fix",
+    "page-break": "form feeds: page breaks, a convention in old gnu and plain-text documents. kept by --fix",
     "tag-characters": "unicode tag characters, invisible and able to carry hidden text or instructions. remove",
     "control-character": "control characters other than tab and newline",
     "variation-selector": "variation selectors that do not follow an emoji or symbol; invisible and able to carry hidden data",
@@ -133,7 +141,9 @@ def classify(text, index, lang):
         level, code, name, _ = CHARACTERS[point]
         if point == 0xFEFF and index == 0:
             return None
-        if point in (0x202F, 0x00A0, 0x2009) and (between_digits(text, index) or (lang == "fr" and french_spacing(text, index))):
+        # french spacing is kept in any language: a french quote in an english text keeps its typography, and the
+        # chatbot quirk puts these spaces between words, never before ; : ! ? or a percent sign
+        if point in (0x202F, 0x00A0, 0x2009) and (between_digits(text, index) or french_spacing(text, index)):
             return None
         if point == 0x00A0 and (text[index - 1:index].isdigit() or text[index + 1:index + 2].isdigit() or text[index + 1:index + 2] in "\u00bb\u2013\u2014"):
             return None
@@ -141,7 +151,13 @@ def classify(text, index, lang):
             return None
         return level, code, name
     if point in BIDI:
+        # right-to-left text uses embeddings, isolates and marks to set latin words inside it; only the
+        # overrides (the 'trojan source' trick) reorder text against its letters
+        if point not in BIDI_OVERRIDES and RTL_LETTER.search(text):
+            return INFO, "bidi-in-rtl-text", unicodedata.name(char, "bidi control")
         return ERROR, "bidi-control", unicodedata.name(char, "bidi control")
+    if point == 0x0C:
+        return INFO, "page-break", "form feed"
     if 0xE0000 <= point <= 0xE007F:
         return ERROR, "tag-characters", f"tag character U+{point:05X}"
     if 0xFE00 <= point <= 0xFE0F or 0xE0100 <= point <= 0xE01EF:
@@ -155,13 +171,22 @@ def classify(text, index, lang):
     return None
 
 
+def decode_tags(run):
+    """unicode tag characters mirror ascii (U+E0041 is a hidden 'A'): show what a run of them says."""
+    return "".join(chr(ord(c) - TAG_FIRST) if TAG_FIRST + 0x20 <= ord(c) <= TAG_LAST - 1 else "" for c in run)
+
+
 def scan(path, text, lang):
     found = Findings()
+    for match in TAG_RUN.finditer(text):      # one finding per run, with the text it hides
+        hidden, size = decode_tags(match.group(0)), len(match.group(0))
+        found.add(ERROR, "tag-characters", pl.line_of(text, match.start()),
+                  f"{size} invisible tag characters spelling: {hidden!r}" if hidden.strip() else f"{size} invisible tag characters")
     line = 1
     for index, char in enumerate(text):
         if char == "\n":
             line += 1
-        elif ord(char) > 0x7E or ord(char) < 0x20:
+        elif (ord(char) > 0x7E or ord(char) < 0x20) and not TAG_FIRST <= ord(char) <= TAG_LAST:
             hit = classify(text, index, lang)
             if hit:
                 found.add(hit[0], hit[1], line, f"{hit[2]} (U+{ord(char):04X}) in: {context(text, index)}")
@@ -191,7 +216,10 @@ def clean(text, lang):
     quoted = pl.INLINE_CODE.sub(pl.blank, pl.blank_code_blocks(pl.strip_switched_off(text)))
     kept, position = [], 0
     for match in LEFTOVERS[0][2].finditer(quoted):      # same offsets as the text; code spans are blanked there, so they survive
-        kept.append(text[position:match.start()])
+        before = text[position:match.start()]
+        if text[match.end():match.end() + 1] in ("", "\n") or text[match.end()] in ".,;:!?)":
+            before = before.rstrip(" \t")               # no space left before the period the marker stood in front of
+        kept.append(before)
         position = match.end()
     text = "".join(kept) + text[position:]
     out = []
@@ -255,17 +283,28 @@ def main():
                                                         "places": [{"line": line, "detail": detail} for line, detail in e["places"]]}
                                                        for code, e in sorted(found.items.items())]}
                           for path, _, _, found in results], indent=2, ensure_ascii=False))
-    else:
-        for path, _, _, found in results:
+    elif not args.fix:
+        # in a folder, clean files are only counted; a line per clean file would bury the findings
+        shown = [r for r in results if r[3].items] if len(results) > 1 else results
+        for path, _, _, found in shown:
             print_report(path, found)
+        if len(results) > 1:
+            print(f"{len(results)} file(s) checked, {len(shown)} with findings")
     if args.fix:
-        path, text, lang, _ = results[0]
+        # report what the cleaned copy still holds: the removed findings are done, the rest needs a person
+        path, text, lang, found = results[0]
         cleaned = clean(text, lang)
         target = args.output or default_output(path)
         pl.write_text(target, cleaned)
-        left = scan(target, cleaned, lang).counts()
-        print(f"wrote {target}: {len(text) - len(cleaned)} character(s) removed or replaced, "
-              f"{left[ERROR]} error(s) and {left[WARN]} warning(s) left for a person to decide", file=sys.stderr)
+        remaining = scan(target, cleaned, lang)
+        left = remaining.counts()
+        fixed = sorted(set(found.items) - set(remaining.items))
+        print(f"wrote {target}: {len(text) - len(cleaned)} character(s) removed or replaced"
+              + (f" ({', '.join(fixed)})" if fixed else ""), file=sys.stderr)
+        if not args.json and remaining.items:
+            print(f"left for a person to decide ({left[ERROR]} error(s), {left[WARN]} warning(s), {left[INFO]} note(s)):")
+            print_report(target, remaining)
+        results = [(target, cleaned, lang, remaining)]
     errors = sum(found.counts()[ERROR] for *_, found in results)
     warnings = sum(found.counts()[WARN] for *_, found in results)
     sys.exit(pl.EXIT_FINDINGS if errors or (args.strict and warnings) else 0)

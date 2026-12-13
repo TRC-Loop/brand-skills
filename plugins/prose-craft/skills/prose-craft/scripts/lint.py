@@ -72,12 +72,15 @@ TAG_NAMES = {"gpt4": "GPT-4 era, 2023-24", "gpt4o": "GPT-4o era, 2024-25", "gpt5
              "claude": "Claude", "gemini": "Gemini", "grok": "Grok", "fiction": "AI fiction", "hype": "hype",
              "corp": "corporate", "any": "all models"}
 
+SENTENCE_DASHES = chr(0x2014) + chr(0x2013)   # em and en dash, spelled by code point so the source stays ascii
 STRUCTURES = {
     "en": [r"\bnot (?:just|only|merely|simply)\b[^.?!\n]{1,90}?\bbut\b",
            r"\b(?:it|this|that|he|she)(?:'s| is| was) not\b[^.?!\n]{1,60}?[,;:\u2014\u2013-]+ ?(?:it|this|that|he|she)(?:'s| is| was)\b",
            r"\b(?:isn't|is not|aren't|wasn't)\b(?: just| only| about| merely)?[^.?!\n]{1,60}[.;] (?:it|this|that|they)(?:'s| is|'re| are| was)\b",
            r"\bmore than (?:just )?an? [^.?!,\n]{1,40}[,;:] ?(?:it|this)\b", r"\bless (?:like|of) an? [^.?!\n]{1,40}\bmore (?:like|of)\b",
            r"\brather than (?:simply|merely|just|relying)\b", r"\bnot (?:simply|merely)\b",
+           r"\b(?:doesn't|does not|don't|do not|didn't|won't|will not) (?:just|only|merely|simply)\b[^.?!\n]{1,60}?[,;:" + SENTENCE_DASHES
+           + r"-]+ ?(?:it|they|we|you|this|that|he|she)\b",
            r"\b(?:isn't|is not|wasn't) (?:just |merely |simply )?about\b"],
     "de": [r"\bnicht nur\b[^.?!\n]{1,90}?\bsondern\b", r"\bnicht (?:einfach|blo\u00df|lediglich) (?:nur )?\b[^.?!\n]{1,70}?\bsondern\b",
            r"\b(?:ist|sind|war) (?:nicht|kein\w*)\b[^.?!\n]{1,60}?[,;:\u2013\u2014-]+ ?(?:sondern|es ist|das ist|sie ist|er ist)\b",
@@ -106,6 +109,9 @@ HEDGE_STACK = {"en": r"\b(?:may|might|could) potentially\b|\bpotentially (?:may|
 JOINERS = r"(?:and|or|und|oder|sowie|et|ou|y|e|o|ed|en|of)"
 ITEM = r"[^\W\d_][\w'-]*(?: [^\W\d_][\w'-]*)?"
 TRIAD = re.compile(rf"(?<![\w,] )(?<![\w,-]){ITEM}, {ITEM},? {JOINERS} {ITEM}\b")
+# "Why does this matter? Because ..." answers its own question at any length
+BECAUSE_ANSWER = re.compile(r"^(?:because|weil|denn|parce que?|car|porque|perch" + chr(0xE9) + r"|omdat|want)\b", re.I)
+BECAUSE_QUESTION_WORDS = 6
 STACCATO = re.compile(r"(?:^|(?<=[.!?] )|(?<=\n))(?:[A-Z\u00c0-\u00de][\w'-]*[.!] ){2,}[A-Z\u00c0-\u00de][\w'-]*[.!](?=\s|$)")
 NEGATION_RUN = re.compile(r"\b(No|Not|Kein\w*|Nicht|Pas de|Sin|Ni|Senza|Sem|Geen)\b [^.?!\n]{1,30}[.!] \1 [^.?!\n]{1,30}[.!]", re.I)
 PLACEHOLDERS = re.compile(r"\[(?:your|insert|placeholder|add your|add a|add the)\s+\w[^\]\n]{0,40}\](?![\[(:])|"
@@ -218,16 +224,20 @@ def check_vocabulary(text, report):
     if not regex:
         return
     lookup = {key.rstrip("*").lower(): key for key in watch}
-    hits, lines, tags = {}, {}, {}
+    counts, forms, lines, tags = {}, {}, {}, {}
     for match in regex.finditer(text.prose):
         found = match.group(0).lower()
         key = next((lookup[stem] for stem in sorted(lookup, key=len, reverse=True) if found.startswith(stem)), found)
-        name = key.rstrip("*")
-        hits[name] = hits.get(name, 0) + 1
-        tags[name] = watch[key]
-        lines.setdefault(name, text.line(match.start()))
-    if not hits:
+        counts[key] = counts.get(key, 0) + 1
+        forms.setdefault(key, {}).setdefault(found, 0)
+        forms[key][found] += 1
+        lines.setdefault(key, text.line(match.start()))
+    if not counts:
         return
+    # report the word as written ("delves"), not the pattern stem ("delv*"), grouped by stem
+    shown = {key: max(forms[key], key=lambda form: (forms[key][form], -len(form))) for key in counts}
+    hits = {shown[key]: count for key, count in counts.items()}
+    tags = {shown[key]: watch[key] for key in counts}
     total, strict = sum(hits.values()), text.kind in ("commit", "pr", "marketing")
     short = text.word_count < SHORT_TEXT_WORDS
     cluster = len(hits) >= WATCH_DISTINCT and (short or text.per_1000(total) >= WATCH_PER_1000)
@@ -293,7 +303,9 @@ def check_rhythm(text, report):
         index = max(run, index + 1)
     for position in range(len(sents) - 1):
         question, answer = sents[position][1], sents[position + 1][1]
-        if question.endswith("?") and lengths[position] <= 3 and lengths[position + 1] <= 6 and not answer.endswith("?"):
+        because = BECAUSE_ANSWER.match(answer)
+        short_pair = lengths[position] <= 3 and lengths[position + 1] <= 6
+        if question.endswith("?") and not answer.endswith("?") and (short_pair or because and lengths[position] <= BECAUSE_QUESTION_WORDS):
             report.add(WARN, "question-then-answer", "asks a short question only to answer it ('The result? ...'). state the answer",
                        sents[position][0], question + " " + answer)
     check_openers(text, report, sents)

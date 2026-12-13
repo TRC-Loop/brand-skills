@@ -33,6 +33,7 @@ QUOTE_MARKER = re.compile(r"^[ \t]*(?:>[ \t]?)+")
 TABLE_ROW = re.compile(r"^[ \t]*\|.*\|[ \t]*$")
 RULE_LINE = re.compile(r"^[ \t]*(?:[-*_][ \t]*){3,}$")
 EMPHASIS = re.compile(r"(\*\*|__|(?<![\w*])\*(?=\S)|(?<=\S)\*(?![\w*])|(?<!\w)_(?=\S)|(?<=\S)_(?!\w))")
+SENTENCE_CLOSED = re.compile("[.!?%s:;][\"'%s)\\]]*[ \t]*$" % (chr(0x2026), chr(0x201D) + chr(0x2019) + chr(0xBB)))
 SENTENCE_END = re.compile(r"[.!?\u2026]+[\"'\u201d\u201c\u2019\u00bb)\]]*(?=\s+[\"'\u201c\u201e\u00ab(\[\u00bf\u00a1]*[A-Z\u00c0-\u00de0-9]|\s*$)")
 ABBREVIATIONS = ("e.g.", "i.e.", "etc.", "vs.", "cf.", "approx.", "Mr.", "Mrs.", "Ms.", "Dr.", "Prof.", "No.", "Fig.",
                  "z. B.", "z.B.", "d. h.", "d.h.", "u. a.", "u.a.", "bzw.", "ca.", "usw.", "Nr.", "ggf.", "inkl.", "evtl.",
@@ -200,11 +201,25 @@ def protect_abbreviations(text):
     return re.sub(r"(?<=\d)\.(?=\d)", PLACEHOLDER, text)
 
 
+def rejoin_wrapped(lines):
+    """indented blocks are split into lines so table-like rows stay apart, but a line that continues
+    a sentence (the previous one did not end it, and this one starts in lowercase) belongs to it:
+    hanging indents in plain-text docs and emails would otherwise turn into one-word sentences."""
+    pieces = []
+    for line in lines:
+        stripped = line.strip()
+        if pieces and stripped[:1].islower() and not SENTENCE_CLOSED.search(pieces[-1]):
+            pieces[-1] += "\n" + line
+        else:
+            pieces.append(line)
+    return pieces
+
+
 def sentences(prose):
     """(line number, sentence) pairs. list items and paragraphs never run together."""
     found = []
     for start, block in paragraphs(prose):
-        pieces = [block] if not re.search(r"\n[ \t]{2,}\S", "\n" + block) else block.split("\n")
+        pieces = [block] if not re.search(r"\n[ \t]{2,}\S", "\n" + block) else rejoin_wrapped(block.split("\n"))
         offset_line = start
         for piece in pieces:
             protected = protect_abbreviations(piece)
