@@ -4,9 +4,10 @@
 usage:
   dataviz.py categorical --set okabe-ito|tol-bright|tol-vibrant|tol-muted|tol-high-contrast [--n 5]
   dataviz.py categorical --generate 6 [--seed "#3b82f6"]
-  dataviz.py sequential --hue 250 [--n 7] [--hue-shift 40]      one hue, light to dark
+  dataviz.py sequential --seed "#3b82f6" [--n 7] [--hue-shift 40]   one hue (from a brand color), light to dark
+  dataviz.py sequential --hue 250 [--n 7]                           the same from a hue in degrees
   dataviz.py sequential --preset viridis [--n 7]
-  dataviz.py diverging --low 250 --high 30 [--n 9]              two hues around a neutral middle
+  dataviz.py diverging --low "#3b82f6" --high "#e11d48" [--n 9]     two hues around a neutral middle (colors or degrees)
 
 for up to 8 categories prefer a published set; they were tested with color-blind viewers.
 """
@@ -143,6 +144,21 @@ def build(args):
     return numbered(colors, "div"), ramp_notes(colors, "diverging")
 
 
+def hue_arg(text):
+    """a hue in degrees, or any color whose hue is used: 250, "#3b82f6", "oklch(60% 0.2 250)", "teal"."""
+    try:
+        return float(text)
+    except ValueError:
+        pass
+    try:
+        color = cl.parse(text)
+    except cl.ColorError as exc:
+        raise argparse.ArgumentTypeError(str(exc))
+    if cl.is_gray(color):
+        raise argparse.ArgumentTypeError(f"{text} is a gray with no hue; pass a colored brand color or a hue in degrees")
+    return color.h
+
+
 def main():
     parser = argparse.ArgumentParser(description="chart palettes")
     sub = parser.add_subparsers(dest="kind", required=True)
@@ -152,13 +168,14 @@ def main():
     cat.add_argument("--generate", type=int, help="generate this many colors instead of using a set")
     cat.add_argument("--seed", default="#3b82f6", help="generated sets start at this hue")
     seq = sub.add_parser("sequential")
-    seq.add_argument("--hue", type=float, default=250)
+    seq.add_argument("--hue", "--seed", dest="hue", type=hue_arg, default=250.0,
+                     help="hue in degrees, or a brand color to take the hue from")
     seq.add_argument("--hue-shift", type=float, default=0.0, help="degrees of hue travel from light to dark")
     seq.add_argument("--preset", choices=tuple(PRESETS))
     seq.add_argument("--n", type=int, default=7)
     div = sub.add_parser("diverging")
-    div.add_argument("--low", type=float, default=250, help="hue of the low end")
-    div.add_argument("--high", type=float, default=30, help="hue of the high end")
+    div.add_argument("--low", type=hue_arg, default=250.0, help="hue of the low end, in degrees or as a color")
+    div.add_argument("--high", type=hue_arg, default=30.0, help="hue of the high end, in degrees or as a color")
     div.add_argument("--n", type=int, default=9)
     for p in (cat, seq, div):
         ex.add_output_args(p)
