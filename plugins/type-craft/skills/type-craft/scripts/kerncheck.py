@@ -35,9 +35,13 @@ TALL_FACTOR = 1.15
 LOOSE_PERCENT = 25
 ROUNDING_SHARE = 200
 MAX_PAIRS_IN_PREVIEW = 48
-PREVIEW_SIZE = 44
-PREVIEW_COLUMNS = 6
-CELL_W, CELL_H, PAD, CELL_GAP = 120, 124, 16, 22
+# at 44px a -50/1000 kern moves a letter 2px, which nobody can judge by eye; at 96px it is 5px
+PREVIEW_SIZE = 96
+PREVIEW_COLUMNS = 4
+LINE_STEP = 1.15  # baseline of the kerned line, in font sizes below the first
+LABEL_GAP = 20
+CELL_W, PAD, CELL_GAP = 120, 16, 32
+CELL_H = int(PREVIEW_SIZE * (1 + LINE_STEP) + LABEL_GAP + 24)
 INK, FAINT, PAPER, ACCENT = "#111111", "#888888", "#ffffff", "#c2410c"
 
 
@@ -228,9 +232,11 @@ def preview_svg(analyzer, rows):
         y = PAD + 18 + (index // columns) * CELL_H
         sample = sample_word(row["pair"])
         color = ACCENT if row["wide"] else INK
-        body.append(draw_word(font, sample, x, y + 44, scale, None, color))
-        body.append(draw_word(font, sample, x, y + 92, scale, analyzer.kerning, INK))
-        body.append(label(x, y + 110, f"{row['pair']}  kern {row['kern']}, {row['loose']:+.0f}%"))
+        top = y + PREVIEW_SIZE
+        bottom = top + PREVIEW_SIZE * LINE_STEP
+        body.append(draw_word(font, sample, x, top, scale, None, color))
+        body.append(draw_word(font, sample, x, bottom, scale, analyzer.kerning, INK))
+        body.append(label(x, bottom + LABEL_GAP, f"{row['pair']}  kern {row['kern']}, {row['loose']:+.0f}%"))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
             f'<rect width="100%" height="100%" fill="{PAPER}"/>{"".join(body)}</svg>')
 
