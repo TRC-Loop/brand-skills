@@ -35,6 +35,20 @@
       "description": "Write and edit prose that reads like a person with something specific to say: checks for stock phrases, overused model vocabulary, formulaic structures, hidden characters and chatbot leftovers, with voice matching and seven languages",
       "version": "1.0.0",
       "category": "writing"
+    },
+    {
+      "name": "all-skills",
+      "source": "./",
+      "strict": false,
+      "description": "Every skill in this marketplace in one install: svg-craft, color-craft, type-craft and prose-craft",
+      "version": "1.0.0",
+      "category": "design",
+      "skills": [
+        "./plugins/svg-craft/skills/svg-craft",
+        "./plugins/color-craft/skills/color-craft",
+        "./plugins/type-craft/skills/type-craft",
+        "./plugins/prose-craft/skills/prose-craft"
+      ]
     }
   ]
 }
