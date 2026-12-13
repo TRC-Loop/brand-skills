@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360">
+  <rect width="1280" height="360" fill="#f7f3ee"/>
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#1c1917">
+    <text x="80" y="170" font-size="72" font-weight="700" letter-spacing="-1.5">brand-skills</text>
+    <text x="82" y="222" font-size="28" fill="#57534e">Agent skills for logos, color, type and copy</text>
+  </g>
+  <text x="82" y="272" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="19" fill="#78716c">svg-craft  color-craft  type-craft  prose-craft</text>
+  <g fill="#ffffff" stroke="#e7e5e4" stroke-width="2">
+    <rect x="761" y="133" width="94" height="94" rx="20"/>
+    <rect x="873" y="133" width="94" height="94" rx="20"/>
+    <rect x="985" y="133" width="94" height="94" rx="20"/>
+    <rect x="1097" y="133" width="94" height="94" rx="20"/>
+  </g>
+  <g stroke="#a8a29e" stroke-width="1.5">
+    <line x1="784" y1="204" x2="792" y2="156"/>
+    <line x1="832" y1="204" x2="824" y2="156"/>
+  </g>
+  <path d="M784 204C792 156 824 156 832 204" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#ffffff" stroke="#1c1917" stroke-width="2">
+    <rect x="780" y="200" width="8" height="8"/>
+    <rect x="828" y="200" width="8" height="8"/>
+  </g>
+  <g fill="#c2410c">
+    <circle cx="792" cy="156" r="4"/>
+    <circle cx="824" cy="156" r="4"/>
+  </g>
+  <circle cx="904" cy="164" r="14" fill="#c2410c"/>
+  <circle cx="936" cy="164" r="14" fill="#f0b135"/>
+  <circle cx="904" cy="196" r="14" fill="#00823a"/>
+  <circle cx="936" cy="196" r="14" fill="#0071b3"/>
+  <text x="1032" y="198" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="52" fill="#1c1917">Aa</text>
+  <g fill="#a8a29e">
+    <rect x="1116" y="153" width="56" height="6" rx="3"/>
+    <rect x="1116" y="169" width="44" height="6" rx="3"/>
+    <rect x="1116" y="185" width="52" height="6" rx="3"/>
+  </g>
+  <rect x="1116" y="201" width="30" height="6" rx="3" fill="#c2410c"/>
+</svg>
