@@ -38,7 +38,7 @@ All scripts live in `scripts/`, need only Python 3.8+, and accept hex, `rgb()`, 
 | Radix scale | `python3 scripts/scale.py "#3b82f6" --style radix` |
 | Material tones or roles | `python3 scripts/scale.py "#3b82f6" --style material [--roles]` |
 | Harmony | `python3 scripts/harmony.py "#3b82f6" --scheme triadic --wheel oklch` |
-| Gradient | `python3 scripts/gradient.py "#ff0080" "#7928ca" --space oklch --preview g.png` |
+| Gradient | `python3 scripts/gradient.py "#f97316" "#e11d48" --space oklch --preview g.png` |
 | Chart palette | `python3 scripts/dataviz.py categorical --set okabe-ito --n 5` |
 | Convert one color | `python3 scripts/convert.py "oklch(70% 0.2 150)"` |
 | Audit a codebase | `python3 scripts/audit.py src/` (folders are walked; `node_modules`, `dist`, `build` and dot folders are skipped) |
@@ -91,4 +91,5 @@ Deliver the tokens, then in a few lines: what was checked and passed, anything t
 - **Tint neutrals slightly** toward the brand hue, and avoid pure black on pure white for large areas.
 - **Dark mode is designed, not inverted:** lighter surfaces mean higher elevation, accents get lighter and a bit less saturated.
 - **One accent is enough.** Add hues only when they carry meaning.
+- **No stock purple-blue gradient.** Indigo to violet, blue to purple, purple to pink and purple glows on black are what generated pages use by reflex. Use them only when the brand is violet or the user asks; otherwise build gradients from the brand hue (`references/gradients.md` section 9). `gradient.py` and `audit.py` flag them.
 - **Be honest about limits.** If a brand color cannot meet contrast as it is, say so and offer the nearest color that can.

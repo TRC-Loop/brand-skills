@@ -423,6 +423,38 @@ def at_tone(hue, chroma, tone):
     return gamut_map(Color((lo + hi) / 2, chroma, hue))
 
 
+# ---------- generated look ----------
+
+# the gradient generated and templated sites reach for by reflex: vivid stops that all sit
+# between cyan/blue and pink, with at least one violet or purple stop (indigo to violet,
+# blue to purple, purple to pink, cyan to purple). oklch hue degrees.
+GENERATED_BAND = (195.0, 10.0)  # from cyan through blue, violet, purple, magenta to pink, wrapping past 360
+GENERATED_VIOLET = (275.0, 320.0)
+GENERATED_MIN_CHROMA = 0.08
+GENERATED_MIN_TRAVEL = 12.0  # a one-hue ramp (navy to blue, 6 deg) is fine; indigo to violet shifts 16 deg
+GENERATED_GRADIENT_NOTE = (
+    "this is the purple-blue gradient (indigo, violet, purple, pink) that generated sites use by reflex; "
+    "it signals 'made by a template' more than it says anything about the brand. use it only if the brand "
+    "really is violet. otherwise build the gradient from the brand hue: one hue light to dark, a small hue "
+    "shift (20 to 40 degrees), or the brand color fading into a tinted neutral (see references/gradients.md)")
+
+
+def in_hue_range(hue, low, high):
+    """true when hue lies on the arc from low to high, going up and wrapping past 360."""
+    hue %= 360
+    return low <= hue <= high if low <= high else hue >= low or hue <= high
+
+
+def looks_generated_gradient(colors):
+    """true for the stock purple-blue gradient: every stop vivid and inside the band, one of them violet."""
+    if len(colors) < 2 or any(c.c < GENERATED_MIN_CHROMA for c in colors):
+        return False
+    travel = max(abs(hue_delta(a.h, b.h)) for a in colors for b in colors)
+    return (travel >= GENERATED_MIN_TRAVEL
+            and all(in_hue_range(c.h, *GENERATED_BAND) for c in colors)
+            and any(in_hue_range(c.h, *GENERATED_VIOLET) for c in colors))
+
+
 # ---------- difference and mixing ----------
 
 def delta_e(a, b):

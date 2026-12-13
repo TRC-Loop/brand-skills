@@ -136,6 +136,8 @@ def band_width(colors, space, longer, length):
 
 def warnings(colors, space, longer, length):
     notes = []
+    if cl.looks_generated_gradient(colors):
+        notes.append(cl.GENERATED_GRADIENT_NOTE)
     if len(colors) > 1 and dead_zone(colors, space, longer):
         notes.append(f"the middle of this gradient goes gray in {space}; use --space oklch, or add a vivid middle stop")
     if space == "oklch" and hue_travel(colors) > HUE_DETOUR_DEG:

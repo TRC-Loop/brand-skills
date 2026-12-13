@@ -29,6 +29,12 @@ NOTATION_NAMES = (("#", "hex"), ("rgb", "rgb"), ("hsl", "hsl"), ("okl", "oklch/o
 SOURCE_EXTENSIONS = {".css", ".scss", ".sass", ".less", ".styl", ".html", ".htm", ".svg", ".vue", ".svelte",
                      ".astro", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".json", ".kt", ".swift",
                      ".dart", ".go", ".py", ".rb", ".php", ".xml"}
+GRADIENT_START = re.compile(r"\b(?:repeating-)?(?:linear|radial|conic)-gradient\(", re.I)
+# tailwind gradient stops such as from-indigo-500 via-purple-500 to-pink-500
+TAILWIND_STOP = re.compile(r"\b(from|via|to)-([a-z]+)-\d{2,3}\b")
+TAILWIND_BAND = {"sky", "cyan", "blue", "indigo", "violet", "purple", "fuchsia", "pink"}
+TAILWIND_VIOLET = {"indigo", "violet", "purple", "fuchsia"}
+MAX_PLACES = 4
 SKIP_DIRS = {"node_modules", "dist", "build", "out", "vendor", "coverage", "__pycache__", "target"}
 
 
@@ -50,12 +56,43 @@ def expand(paths):
                     yield os.path.join(folder, name)
 
 
+def css_gradients(line):
+    """the argument text of every *-gradient( ... ) on the line, nested parens included."""
+    out = []
+    for match in GRADIENT_START.finditer(line):
+        depth, start = 1, match.end()
+        for index in range(start, len(line)):
+            depth += {"(": 1, ")": -1}.get(line[index], 0)
+            if depth == 0:
+                out.append(line[start:index])
+                break
+    return out
+
+
+def stock_gradient(line):
+    """true when the line holds the stock purple-blue gradient, as css or as tailwind classes."""
+    for body in css_gradients(line):
+        stops = []
+        for match in COLOR_RE.finditer(body):
+            try:
+                stops.append(cl.parse(match.group()))
+            except cl.ColorError:
+                pass
+        if cl.looks_generated_gradient(stops):
+            return True
+    families = {m.group(2) for m in TAILWIND_STOP.finditer(line)}
+    has_ends = re.search(r"\bfrom-", line) and re.search(r"\bto-", line)
+    return bool(has_ends and len(families) > 1 and families <= TAILWIND_BAND and families & TAILWIND_VIOLET)
+
+
 def scan(paths):
     """count color literals and note whether each use defines a variable."""
-    uses, raw, notations = Counter(), 0, Counter()
+    uses, raw, notations, stock = Counter(), 0, Counter(), []
     for path in expand(paths):
         with open(path, encoding="utf-8", errors="replace") as handle:
-            for line in handle:
+            for number, line in enumerate(handle, 1):
+                if stock_gradient(line):
+                    stock.append(f"{path}:{number}")
                 for match in COLOR_RE.finditer(line):
                     literal = match.group()
                     try:
@@ -65,7 +102,7 @@ def scan(paths):
                     uses[cl.fmt_hex(color)] += 1
                     notations[notation_of(literal)] += 1
                     raw += 0 if VARIABLE_HINT.search(line[:match.start()]) else 1
-    return uses, raw, notations
+    return uses, raw, notations, stock
 
 
 def cluster(uses, threshold):
@@ -123,16 +160,22 @@ def main():
     parser.add_argument("--top", type=int, default=DEFAULT_TOP, help="how many groups to list")
     args = parser.parse_args()
     try:
-        uses, raw, notations = scan(args.files)
+        uses, raw, notations, stock = scan(args.files)
     except OSError as exc:
         sys.exit(f"error: {exc}")
+    stock_note = []
+    if stock:
+        shown = ", ".join(stock[:MAX_PLACES]) + (f" and {len(stock) - MAX_PLACES} more" if len(stock) > MAX_PLACES else "")
+        stock_note = [f"{len(stock)} stock purple-blue gradient(s) at {shown}: {cl.GENERATED_GRADIENT_NOTE}"]
     if not uses:
         print("no color literals found")
+        if stock_note:
+            print("\n- " + stock_note[0])
         return
     groups = cluster(uses, args.merge)
     print(f"{len(uses)} distinct colors, {sum(uses.values())} uses, {len(groups)} after merging near-duplicates\n")
     print_groups(groups, args.top)
-    notes = findings(uses, raw, notations, groups)
+    notes = stock_note + findings(uses, raw, notations, groups)
     print("\n" + "\n".join(f"- {n}" for n in notes) if notes else "\nno structural problems found")
 
 

@@ -10,8 +10,9 @@
 6. Grain
 7. Multi-color, mesh and aurora backgrounds
 8. Text on gradients
-9. Recipes
-10. Checklist
+9. Gradients that look generated
+10. Recipes
+11. Checklist
 
 ## 1. Interpolation space
 
@@ -94,11 +95,38 @@ A little noise hides banding and gives flat color a physical feel.
 - If either fails, narrow the gradient's lightness range, move the text, or add a scrim.
 - Gradient-filled text (`background-clip: text`) needs every color in the gradient to pass against the page, and needs a solid fallback color.
 
-## 9. Recipes
+## 9. Gradients that look generated
+
+One family of gradients shows up on so many generated and templated pages that it now reads as "made by a template": vivid blue, indigo, violet, purple and pink blended into each other. Do not reach for it by default.
+
+The usual suspects:
+
+| Look | Typical values |
+|---|---|
+| Indigo to violet | `#6366f1` to `#8b5cf6` (Tailwind `from-indigo-500 to-violet-500`) |
+| Blue to purple | `#3b82f6` to `#a855f7` |
+| Purple to pink | `#7928ca` to `#ff0080` |
+| Indigo, purple, pink in a row | `from-indigo-500 via-purple-500 to-pink-500` |
+| Cyan to violet "aurora" | `#06b6d4` to `#8b5cf6` |
+| Periwinkle to plum | `#667eea` to `#764ba2` |
+
+The same palette in other forms counts too: purple glow blobs on a near-black hero, a violet radial "spotlight" behind a headline, and headline words filled with a blue-to-purple gradient.
+
+`gradient.py` and `audit.py` flag this look: every stop vivid (chroma 0.08 or more), all hues between cyan and pink, at least one stop in the indigo to purple range, and at least 12 degrees of hue between stops. A one-hue ramp such as navy to blue does not count.
+
+Use it only when the brand really is violet or the user asks for it. Instead:
+
+- **Build from the brand hue.** One hue from light to dark, or the brand color with a 20 to 40 degree hue shift toward a neighbor (section 2).
+- **Fade the brand color into a tinted neutral** instead of into a second loud hue.
+- **Warm or earthy pairs** if the brand allows: amber to rose, sand to terracotta, moss to teal.
+- **No gradient at all.** A flat brand color with good type and spacing looks more deliberate than a stock gradient.
+- **Gradient text** is a template look in any color (`references/pitfalls.md`). Use a solid color for headlines.
+
+## 10. Recipes
 
 ```bash
 # vivid two-hue hero gradient, compared in three spaces
-python3 scripts/gradient.py "#ff0080" "#7928ca" --space oklch --angle 135 --preview g.png
+python3 scripts/gradient.py "#f97316" "#e11d48" --space oklch --angle 135 --preview g.png
 
 # subtle surface sheen
 python3 scripts/gradient.py "oklch(98% 0.01 260)" "oklch(95% 0.02 280)" --angle 180
@@ -113,8 +141,9 @@ python3 scripts/gradient.py "#000" --scrim --angle 0
 python3 scripts/gradient.py "#06b6d4" "#3b82f6" --svg
 ```
 
-## 10. Checklist
+## 11. Checklist
 
+- Not the stock purple-blue gradient, unless the brand is violet or the user asked (section 9)
 - Interpolation space chosen on purpose, and written explicitly (`in oklab`, `in oklch`)
 - No gray or muddy middle
 - A clear lightness direction

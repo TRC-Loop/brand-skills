@@ -56,6 +56,8 @@ Symptom, cause, fix. Use it to diagnose a palette or to review one before delive
 | Gray fringe when fading out | fading to `transparent` | fade to the same color at alpha 0 |
 | Gradient looks flat or vibrates | both ends at the same lightness | give it a lightness direction |
 | Grain looks like dirt | too strong, too coarse, or colored | opacity under 0.1, fine monochrome noise |
+| Page looks generated, like every template | the stock blue, indigo, violet, purple or pink gradient (indigo to violet, purple to pink, purple glow on black) | build the gradient from the brand hue, or drop it (`gradients.md` section 9); `gradient.py` and `audit.py` flag it |
+| Headline looks like a template | words filled with a gradient (`background-clip: text`) | a solid color; let weight and size carry the emphasis |
 
 ## Charts
 

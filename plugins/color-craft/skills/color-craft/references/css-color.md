@@ -113,9 +113,9 @@ Display P3 screens (most phones, recent laptops) show more vivid colors than sRG
 ## 6. Gradients
 
 ```css
-background: linear-gradient(90deg in oklab, #ff0080, #7928ca);
-background: linear-gradient(90deg in oklch, #ff0080, #7928ca);
-background: linear-gradient(90deg in oklch longer hue, #ff0080, #7928ca);
+background: linear-gradient(90deg in oklab, #f97316, #e11d48);
+background: linear-gradient(90deg in oklch, #f97316, #e11d48);
+background: linear-gradient(90deg in oklch longer hue, #f97316, #e11d48);
 background: conic-gradient(from 0deg in oklch longer hue, red, red);
 ```
 

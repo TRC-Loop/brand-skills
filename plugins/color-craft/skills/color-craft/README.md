@@ -37,7 +37,7 @@ Exports: CSS variables, Tailwind v4, design tokens JSON (DTCG 2025.10), SCSS, Ty
 ```bash
 python3 scripts/theme.py "#3b82f6" --format css --notation oklch --fallback
 python3 scripts/scale.py "#3b82f6" --style radix
-python3 scripts/gradient.py "#ff0080" "#7928ca" --space oklch --preview g.png
+python3 scripts/gradient.py "#f97316" "#e11d48" --space oklch --preview g.png
 python3 scripts/contrast.py "#6b7280" "#ffffff" --fix
 python3 scripts/theme.py "#3b82f6" --format json -o t.json && python3 scripts/preview.py t.json -o t.png
 ```
