@@ -70,6 +70,18 @@ def require_fonttools():
         fail("this script needs fontTools. install it with: pip install fonttools")
 
 
+def collection_size(path):
+    """number of fonts in a .ttc/.otc collection, 1 for a single font."""
+    try:
+        with open(path, "rb") as handle:
+            header = handle.read(12)
+    except OSError:
+        return 1
+    if len(header) == 12 and header[:4] == b"ttcf":
+        return int.from_bytes(header[8:12], "big")
+    return 1
+
+
 def load_font(path, number=0):
     """open a ttf, otf, woff, woff2 or ttc."""
     require_fonttools()
@@ -79,7 +91,15 @@ def load_font(path, number=0):
     if not os.path.isfile(path):
         fail(f"no such font file: {path}")
     try:
-        return TTFont(path, fontNumber=number, lazy=False)
+        font = TTFont(path, fontNumber=number, lazy=False)
+        count = collection_size(path)
+        if count > 1:
+            # a collection (.ttc) holds several fonts; say which one every result describes
+            print(f"# {os.path.basename(path)} is a collection of {count} fonts; this reads font {number} "
+                  f"({name_of(font, 4, 'unnamed')}). extract the one you need with: "
+                  f"python3 -c \"from fontTools.ttLib import TTCollection as C; [f.save(f'font{{i}}.ttf') "
+                  f"for i, f in enumerate(C('{path}'))]\"", file=sys.stderr)
+        return font
     except ImportError:
         fail("reading woff2 needs the brotli package: pip install brotli")
     except (TTLibError, OSError, ValueError, KeyError) as exc:
