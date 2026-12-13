@@ -79,8 +79,8 @@ STRUCTURES = {
            r"\b(?:isn't|is not|aren't|wasn't)\b(?: just| only| about| merely)?[^.?!\n]{1,60}[.;] (?:it|this|that|they)(?:'s| is|'re| are| was)\b",
            r"\bmore than (?:just )?an? [^.?!,\n]{1,40}[,;:] ?(?:it|this)\b", r"\bless (?:like|of) an? [^.?!\n]{1,40}\bmore (?:like|of)\b",
            r"\brather than (?:simply|merely|just|relying)\b", r"\bnot (?:simply|merely)\b",
-           r"\b(?:doesn't|does not|don't|do not|didn't|won't|will not) (?:just|only|merely|simply)\b[^.?!\n]{1,60}?[,;:" + SENTENCE_DASHES
-           + r"-]+ ?(?:it|they|we|you|this|that|he|she)\b",
+           r"\b(?:doesn't|does not|don't|do not|didn't|won't|will not|isn't|is not|aren't|are not|wasn't|weren't) "
+           r"(?:just|only|merely|simply)\b[^.?!\n]{1,60}?[,;:" + SENTENCE_DASHES + r"-]+ ?(?:it|they|we|you|this|that|he|she)\b",
            r"\b(?:isn't|is not|wasn't) (?:just |merely |simply )?about\b"],
     "de": [r"\bnicht nur\b[^.?!\n]{1,90}?\bsondern\b", r"\bnicht (?:einfach|blo\u00df|lediglich) (?:nur )?\b[^.?!\n]{1,70}?\bsondern\b",
            r"\b(?:ist|sind|war) (?:nicht|kein\w*)\b[^.?!\n]{1,60}?[,;:\u2013\u2014-]+ ?(?:sondern|es ist|das ist|sie ist|er ist)\b",
