@@ -14,6 +14,7 @@ import sys
 import typelib as tl
 
 FORMATS = {".woff2": "woff2", ".woff": "woff", ".ttf": "truetype", ".otf": "opentype"}
+FORMAT_ORDER = ("woff2", "woff", "truetype", "opentype")  # smallest first; the browser takes the first it supports
 DISPLAY_VALUES = ("swap", "optional", "fallback", "block", "auto")
 REGULAR_WEIGHT = 400
 # the "latin" subset as served by google fonts
@@ -37,14 +38,36 @@ def describe(path):
         return None
     font = tl.load_font(path)
     weight_text, weight_number = weight_of(font)
+    metrics = tl.metrics(font)
     return {"path": path, "family": tl.family_name(font), "weight": weight_text, "sort": weight_number,
-            "italic": tl.metrics(font).italic, "format": FORMATS[extension], "variable": "fvar" in font}
+            "italic": metrics.italic, "monospace": metrics.monospace, "format": FORMATS[extension],
+            "variable": "fvar" in font}
+
+
+def group_faces(files):
+    """one face per family, weight and style, its files best format first. the same face as
+    woff2 and ttf must become one rule with two sources: two rules for one face override
+    each other, and the later one (often the bigger ttf) is what the browser downloads."""
+    faces = {}
+    for item in files:
+        key = (item["family"], item["weight"], item["italic"])
+        faces.setdefault(key, []).append(item)
+    out = []
+    for files_of_face in faces.values():
+        files_of_face.sort(key=lambda f: FORMAT_ORDER.index(f["format"]))
+        out.append({**files_of_face[0], "sources": files_of_face})
+    out.sort(key=lambda f: (f["family"], f["italic"], f["sort"]))
+    return out
+
+
+def url_for(base_url, path):
+    return base_url.rstrip("/") + "/" + os.path.basename(path)
 
 
 def rule(face, base_url, display, latin):
-    url = base_url.rstrip("/") + "/" + os.path.basename(face["path"])
-    lines = ["@font-face {", f'  font-family: "{face["family"]}";',
-             f'  src: url("{url}") format("{face["format"]}");',
+    sources = [f'url("{url_for(base_url, s["path"])}") format("{s["format"]}")' for s in face["sources"]]
+    src = sources[0] if len(sources) == 1 else ",\n       ".join(sources)
+    lines = ["@font-face {", f'  font-family: "{face["family"]}";', f"  src: {src};",
              f"  font-weight: {face['weight']};", f"  font-style: {'italic' if face['italic'] else 'normal'};",
              f"  font-display: {display};"]
     if latin:
@@ -55,18 +78,21 @@ def rule(face, base_url, display, latin):
 def hints(faces, base_url, latin):
     """notes on stderr: preload, conversion, subsetting."""
     out = []
-    regular = next((f for f in faces if f["format"] == "woff2" and not f["italic"]
-                    and (f["variable"] or f["sort"] == REGULAR_WEIGHT)), None)
-    if regular:
-        url = base_url.rstrip("/") + "/" + os.path.basename(regular["path"])
-        out.append(f'preload only the face used for body text: <link rel="preload" href="{url}" as="font" '
-                   'type="font/woff2" crossorigin>')
+    upright = [f for f in faces if f["format"] == "woff2" and not f["italic"]
+               and (f["variable"] or f["sort"] == REGULAR_WEIGHT)]
+    # prefer a text face: preloading a code font because it sorted first wastes the preload
+    upright.sort(key=lambda f: f["monospace"])
+    if upright:
+        url = url_for(base_url, upright[0]["path"])
+        out.append(f'preload one face, the one used for body text (here probably {upright[0]["family"]}): '
+                   f'<link rel="preload" href="{url}" as="font" type="font/woff2" crossorigin>')
     for face in faces:
         if face["format"] != "woff2":
-            name = os.path.splitext(os.path.basename(face["path"]))[0]
-            out.append(f"{os.path.basename(face['path'])} is not woff2; convert it: pyftsubset \"{face['path']}\" "
-                       f"--flavor=woff2 --layout-features='*' --name-IDs='*' --unicodes='*' --output-file=\"{name}.woff2\" "
-                       "(needs: pip install fonttools brotli)")
+            source = face["path"]
+            target = os.path.splitext(source)[0] + ".woff2"
+            out.append(f"{os.path.basename(source)} has no woff2 version; convert it: pyftsubset \"{source}\" "
+                       f"--flavor=woff2 --layout-features='*' --name-IDs='*' --unicodes='*' --output-file=\"{target}\" "
+                       "(needs: pip install fonttools brotli), then list it first in src")
     if latin:
         out.append("unicode-range only tells the browser when to download; to shrink the file, subset it with "
                    "pyftsubset --unicodes=<the same range>")
@@ -83,10 +109,10 @@ def main():
     parser.add_argument("--display", choices=DISPLAY_VALUES, default="swap")
     parser.add_argument("--latin", action="store_true", help="add the latin unicode-range")
     args = parser.parse_args()
-    faces = [f for f in (describe(p) for p in tl.walk(args.paths, tuple(FORMATS))) if f]
-    if not faces:
+    files = [f for f in (describe(p) for p in tl.walk(args.paths, tuple(FORMATS))) if f]
+    if not files:
         tl.fail("no font files found (.woff2, .woff, .ttf, .otf)")
-    faces.sort(key=lambda f: (f["family"], f["italic"], f["sort"], f["format"] != "woff2"))
+    faces = group_faces(files)
     print("\n\n".join(rule(face, args.url, args.display, args.latin) for face in faces))
     for note in hints(faces, args.url, args.latin):
         print(f"# {note}", file=sys.stderr)
