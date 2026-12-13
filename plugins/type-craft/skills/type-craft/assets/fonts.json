@@ -1,0 +1,1771 @@
+{
+ "about": "curated open-source fonts for fontpick.py. licenses and availability change: verify before shipping.",
+ "overused": [
+  "Inter",
+  "Instrument Sans",
+  "Instrument Serif",
+  "Space Grotesk",
+  "Geist",
+  "DM Sans",
+  "Plus Jakarta Sans",
+  "Manrope",
+  "Outfit",
+  "Poppins",
+  "Montserrat",
+  "Roboto",
+  "Open Sans",
+  "Lato",
+  "Raleway",
+  "Nunito",
+  "Figtree",
+  "Rubik",
+  "Satoshi",
+  "General Sans",
+  "Clash Display",
+  "Cabinet Grotesk",
+  "Oswald",
+  "Bebas Neue",
+  "Playfair Display",
+  "Fraunces",
+  "Merriweather",
+  "JetBrains Mono"
+ ],
+ "fonts": [
+  {
+   "name": "Hanken Grotesk",
+   "class": "sans",
+   "style": "neo-grotesque",
+   "tones": [
+    "neutral",
+    "modern",
+    "corporate"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Inter",
+    "Roboto",
+    "DM Sans",
+    "Satoshi",
+    "General Sans"
+   ],
+   "note": "calm, even workhorse with many weights"
+  },
+  {
+   "name": "Host Grotesk",
+   "class": "sans",
+   "style": "neo-grotesque",
+   "tones": [
+    "neutral",
+    "modern",
+    "technical"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Inter",
+    "Geist",
+    "General Sans"
+   ],
+   "note": "closest drop-in for Inter with a little more character"
+  },
+  {
+   "name": "Schibsted Grotesk",
+   "class": "sans",
+   "style": "grotesque",
+   "tones": [
+    "neutral",
+    "editorial",
+    "modern"
+   ],
+   "uses": [
+    "ui",
+    "body",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Inter",
+    "Instrument Sans",
+    "General Sans"
+   ],
+   "note": "news-brand grotesque, sturdy in headlines and text"
+  },
+  {
+   "name": "Familjen Grotesk",
+   "class": "sans",
+   "style": "grotesque",
+   "tones": [
+    "quirky",
+    "modern",
+    "friendly"
+   ],
+   "uses": [
+    "display",
+    "ui"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Space Grotesk",
+    "Cabinet Grotesk"
+   ],
+   "note": "nordic grotesque with small notches in the letters"
+  },
+  {
+   "name": "Funnel Sans",
+   "class": "sans",
+   "style": "neo-grotesque",
+   "tones": [
+    "modern",
+    "technical",
+    "neutral"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Inter",
+    "Manrope"
+   ],
+   "note": "clean product sans with a matching display cut"
+  },
+  {
+   "name": "Funnel Display",
+   "class": "display",
+   "style": "neo-grotesque",
+   "tones": [
+    "modern",
+    "bold",
+    "technical"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Space Grotesk",
+    "Clash Display"
+   ],
+   "note": "headline companion to funnel sans"
+  },
+  {
+   "name": "Public Sans",
+   "class": "sans",
+   "style": "neo-grotesque",
+   "tones": [
+    "neutral",
+    "corporate"
+   ],
+   "uses": [
+    "ui",
+    "body",
+    "data"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Inter",
+    "Roboto",
+    "Open Sans"
+   ],
+   "note": "plain, strong, built for government sites; full weight range from thin to black"
+  },
+  {
+   "name": "IBM Plex Sans",
+   "class": "sans",
+   "style": "grotesque",
+   "tones": [
+    "technical",
+    "corporate",
+    "neutral"
+   ],
+   "uses": [
+    "ui",
+    "body",
+    "data"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Inter",
+    "Roboto"
+   ],
+   "note": "engineered feel, pairs with plex serif and plex mono"
+  },
+  {
+   "name": "Work Sans",
+   "class": "sans",
+   "style": "grotesque",
+   "tones": [
+    "friendly",
+    "neutral",
+    "modern"
+   ],
+   "uses": [
+    "ui",
+    "body",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Poppins",
+    "DM Sans"
+   ],
+   "note": "slightly wide grotesque tuned for screens"
+  },
+  {
+   "name": "Libre Franklin",
+   "class": "sans",
+   "style": "grotesque",
+   "tones": [
+    "classic",
+    "editorial",
+    "neutral"
+   ],
+   "uses": [
+    "body",
+    "display",
+    "ui"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Roboto",
+    "Montserrat"
+   ],
+   "note": "franklin gothic tradition, good for news and headlines"
+  },
+  {
+   "name": "Archivo",
+   "class": "sans",
+   "style": "grotesque",
+   "tones": [
+    "bold",
+    "editorial",
+    "technical"
+   ],
+   "uses": [
+    "display",
+    "ui"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Oswald",
+    "Montserrat"
+   ],
+   "note": "19th-century grotesque flavor with width axis"
+  },
+  {
+   "name": "Chivo",
+   "class": "sans",
+   "style": "grotesque",
+   "tones": [
+    "bold",
+    "editorial"
+   ],
+   "uses": [
+    "display",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Montserrat"
+   ],
+   "note": "confident grotesque from the same foundry as archivo"
+  },
+  {
+   "name": "Radio Canada",
+   "class": "sans",
+   "style": "neo-grotesque",
+   "tones": [
+    "friendly",
+    "neutral",
+    "corporate"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Open Sans",
+    "Lato"
+   ],
+   "note": "broadcaster's brand font, warm and very legible"
+  },
+  {
+   "name": "Reddit Sans",
+   "class": "sans",
+   "style": "neo-grotesque",
+   "tones": [
+    "friendly",
+    "modern"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Inter",
+    "Figtree"
+   ],
+   "note": "product sans made for dense interfaces"
+  },
+  {
+   "name": "Wix Madefor Text",
+   "class": "sans",
+   "style": "neo-grotesque",
+   "tones": [
+    "neutral",
+    "modern"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Inter",
+    "Plus Jakarta Sans"
+   ],
+   "note": "quiet interface sans with a display sibling"
+  },
+  {
+   "name": "Onest",
+   "class": "sans",
+   "style": "neo-grotesque",
+   "tones": [
+    "modern",
+    "friendly"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Manrope",
+    "Plus Jakarta Sans"
+   ],
+   "note": "soft neo-grotesque with latin and cyrillic"
+  },
+  {
+   "name": "Geologica",
+   "class": "sans",
+   "style": "neo-grotesque",
+   "tones": [
+    "modern",
+    "technical"
+   ],
+   "uses": [
+    "ui",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Space Grotesk",
+    "Outfit"
+   ],
+   "note": "sharp, with optional slant and roundness axes"
+  },
+  {
+   "name": "Mona Sans",
+   "class": "sans",
+   "style": "neo-grotesque",
+   "tones": [
+    "modern",
+    "technical",
+    "bold"
+   ],
+   "uses": [
+    "ui",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Inter",
+    "Geist"
+   ],
+   "note": "github's brand sans with width and weight axes"
+  },
+  {
+   "name": "Hubot Sans",
+   "class": "sans",
+   "style": "grotesque",
+   "tones": [
+    "technical",
+    "modern"
+   ],
+   "uses": [
+    "display",
+    "ui"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Space Grotesk"
+   ],
+   "note": "narrower, more mechanical partner of mona sans"
+  },
+  {
+   "name": "Rethink Sans",
+   "class": "sans",
+   "style": "neo-grotesque",
+   "tones": [
+    "neutral",
+    "modern"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "DM Sans"
+   ],
+   "note": "rework of dm sans and inria sans, calmer than either"
+  },
+  {
+   "name": "Golos Text",
+   "class": "sans",
+   "style": "neo-grotesque",
+   "tones": [
+    "neutral",
+    "corporate"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Roboto"
+   ],
+   "note": "sober text sans with latin and cyrillic"
+  },
+  {
+   "name": "Commissioner",
+   "class": "sans",
+   "style": "humanist",
+   "tones": [
+    "neutral",
+    "modern"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Open Sans"
+   ],
+   "note": "low-contrast humanist with flair and slant axes"
+  },
+  {
+   "name": "Albert Sans",
+   "class": "sans",
+   "style": "geometric",
+   "tones": [
+    "modern",
+    "friendly",
+    "neutral"
+   ],
+   "uses": [
+    "ui",
+    "body",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Poppins",
+    "Outfit",
+    "Plus Jakarta Sans",
+    "Satoshi"
+   ],
+   "note": "geometric in the avenir tradition, screen-first"
+  },
+  {
+   "name": "Jost",
+   "class": "sans",
+   "style": "geometric",
+   "tones": [
+    "classic",
+    "modern",
+    "elegant"
+   ],
+   "uses": [
+    "display",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Poppins",
+    "Montserrat"
+   ],
+   "note": "futura-inspired, clean and a bit retro"
+  },
+  {
+   "name": "Urbanist",
+   "class": "sans",
+   "style": "geometric",
+   "tones": [
+    "modern",
+    "friendly"
+   ],
+   "uses": [
+    "display",
+    "ui"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Outfit",
+    "Poppins"
+   ],
+   "note": "low-contrast geometric with open shapes"
+  },
+  {
+   "name": "Red Hat Display",
+   "class": "sans",
+   "style": "geometric",
+   "tones": [
+    "modern",
+    "friendly",
+    "corporate"
+   ],
+   "uses": [
+    "display",
+    "ui"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Poppins",
+    "Nunito"
+   ],
+   "note": "rounded geometric for headlines; red hat text for body"
+  },
+  {
+   "name": "Kumbh Sans",
+   "class": "sans",
+   "style": "geometric",
+   "tones": [
+    "modern",
+    "neutral"
+   ],
+   "uses": [
+    "ui",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Outfit"
+   ],
+   "note": "geometric with a roundness axis"
+  },
+  {
+   "name": "League Spartan",
+   "class": "sans",
+   "style": "geometric",
+   "tones": [
+    "bold",
+    "retro"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Bebas Neue",
+    "Montserrat"
+   ],
+   "note": "heavy, tight geometric for short headlines"
+  },
+  {
+   "name": "Gabarito",
+   "class": "sans",
+   "style": "geometric",
+   "tones": [
+    "friendly",
+    "playful",
+    "bold"
+   ],
+   "uses": [
+    "display",
+    "ui"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Poppins",
+    "Rubik"
+   ],
+   "note": "chunky, approachable, made for a learning platform"
+  },
+  {
+   "name": "Lexend",
+   "class": "sans",
+   "style": "geometric",
+   "tones": [
+    "friendly",
+    "modern"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Nunito",
+    "Poppins"
+   ],
+   "note": "wide, generous spacing designed for reading ease"
+  },
+  {
+   "name": "Source Sans 3",
+   "class": "sans",
+   "style": "humanist",
+   "tones": [
+    "neutral",
+    "classic"
+   ],
+   "uses": [
+    "ui",
+    "body",
+    "long-read"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Open Sans",
+    "Lato"
+   ],
+   "note": "adobe's first open family, very readable at small sizes"
+  },
+  {
+   "name": "Fira Sans",
+   "class": "sans",
+   "style": "humanist",
+   "tones": [
+    "technical",
+    "friendly"
+   ],
+   "uses": [
+    "ui",
+    "body",
+    "data"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Open Sans",
+    "Roboto"
+   ],
+   "note": "made for firefox os; huge weight range, pairs with fira code"
+  },
+  {
+   "name": "Alegreya Sans",
+   "class": "sans",
+   "style": "humanist",
+   "tones": [
+    "warm",
+    "literary"
+   ],
+   "uses": [
+    "body",
+    "long-read"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Lato"
+   ],
+   "note": "calligraphic humanist, partner of the alegreya serif"
+  },
+  {
+   "name": "Ysabeau",
+   "class": "sans",
+   "style": "humanist",
+   "tones": [
+    "elegant",
+    "classic"
+   ],
+   "uses": [
+    "body",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Lato",
+    "Raleway"
+   ],
+   "note": "a sans with garamond proportions"
+  },
+  {
+   "name": "Atkinson Hyperlegible Next",
+   "class": "sans",
+   "style": "humanist",
+   "tones": [
+    "friendly",
+    "neutral"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Open Sans",
+    "Inter"
+   ],
+   "note": "letterforms drawn to be told apart by low-vision readers"
+  },
+  {
+   "name": "Inclusive Sans",
+   "class": "sans",
+   "style": "humanist",
+   "tones": [
+    "friendly",
+    "modern"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Inter",
+    "Nunito"
+   ],
+   "note": "highly legible text sans with clear letter differences"
+  },
+  {
+   "name": "Cabin",
+   "class": "sans",
+   "style": "humanist",
+   "tones": [
+    "warm",
+    "friendly"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Lato",
+    "Nunito"
+   ],
+   "note": "humanist with a touch of gill sans"
+  },
+  {
+   "name": "Asap",
+   "class": "sans",
+   "style": "humanist",
+   "tones": [
+    "friendly",
+    "modern"
+   ],
+   "uses": [
+    "ui",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Rubik",
+    "Nunito"
+   ],
+   "note": "rounded corners, compact, wide weight and width range"
+  },
+  {
+   "name": "Bricolage Grotesque",
+   "class": "display",
+   "style": "grotesque",
+   "tones": [
+    "quirky",
+    "bold",
+    "playful"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Space Grotesk",
+    "Clash Display",
+    "Cabinet Grotesk"
+   ],
+   "note": "expressive grotesque with optical size; getting popular fast, use with intent"
+  },
+  {
+   "name": "Syne",
+   "class": "display",
+   "style": "grotesque",
+   "tones": [
+    "quirky",
+    "bold",
+    "modern"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Space Grotesk"
+   ],
+   "note": "gets wider as it gets bolder; art-world feel"
+  },
+  {
+   "name": "Unbounded",
+   "class": "display",
+   "style": "geometric",
+   "tones": [
+    "bold",
+    "playful",
+    "modern"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Clash Display"
+   ],
+   "note": "wide, rounded, loud"
+  },
+  {
+   "name": "Anybody",
+   "class": "display",
+   "style": "grotesque",
+   "tones": [
+    "bold",
+    "retro",
+    "quirky"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Bebas Neue",
+    "Oswald"
+   ],
+   "note": "eurostile-like with a wide width axis"
+  },
+  {
+   "name": "Big Shoulders Display",
+   "class": "display",
+   "style": "grotesque",
+   "tones": [
+    "bold",
+    "retro"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Bebas Neue",
+    "Oswald"
+   ],
+   "note": "condensed chicago signage style"
+  },
+  {
+   "name": "Anton",
+   "class": "display",
+   "style": "grotesque",
+   "tones": [
+    "bold"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Bebas Neue"
+   ],
+   "note": "impact-style condensed, single weight"
+  },
+  {
+   "name": "Source Serif 4",
+   "class": "serif",
+   "style": "transitional",
+   "tones": [
+    "neutral",
+    "classic",
+    "editorial"
+   ],
+   "uses": [
+    "body",
+    "long-read",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "matter-of-fact text serif with optical sizes"
+  },
+  {
+   "name": "Literata",
+   "class": "serif",
+   "style": "old-style",
+   "tones": [
+    "warm",
+    "literary"
+   ],
+   "uses": [
+    "body",
+    "long-read"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "drawn for long reading in google play books"
+  },
+  {
+   "name": "Newsreader",
+   "class": "serif",
+   "style": "transitional",
+   "tones": [
+    "editorial",
+    "classic"
+   ],
+   "uses": [
+    "body",
+    "long-read",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Playfair Display",
+    "Merriweather",
+    "Fraunces"
+   ],
+   "note": "news text face with optical sizes"
+  },
+  {
+   "name": "Crimson Pro",
+   "class": "serif",
+   "style": "old-style",
+   "tones": [
+    "classic",
+    "literary",
+    "elegant"
+   ],
+   "uses": [
+    "body",
+    "long-read"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "book face in the garamond tradition, lighter than most"
+  },
+  {
+   "name": "EB Garamond",
+   "class": "serif",
+   "style": "old-style",
+   "tones": [
+    "classic",
+    "elegant",
+    "literary"
+   ],
+   "uses": [
+    "body",
+    "long-read",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Playfair Display"
+   ],
+   "note": "faithful garamond revival; needs generous size"
+  },
+  {
+   "name": "Spectral",
+   "class": "serif",
+   "style": "transitional",
+   "tones": [
+    "elegant",
+    "editorial"
+   ],
+   "uses": [
+    "body",
+    "long-read"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "screen-first, light and refined"
+  },
+  {
+   "name": "Lora",
+   "class": "serif",
+   "style": "transitional",
+   "tones": [
+    "warm",
+    "classic"
+   ],
+   "uses": [
+    "body",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather",
+    "Playfair Display"
+   ],
+   "note": "brushed curves, sturdy on screens"
+  },
+  {
+   "name": "Libre Caslon Text",
+   "class": "serif",
+   "style": "old-style",
+   "tones": [
+    "classic",
+    "literary"
+   ],
+   "uses": [
+    "body",
+    "long-read"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "caslon tuned for web body sizes"
+  },
+  {
+   "name": "Libre Baskerville",
+   "class": "serif",
+   "style": "transitional",
+   "tones": [
+    "classic"
+   ],
+   "uses": [
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "wide, open baskerville for screens"
+  },
+  {
+   "name": "Alegreya",
+   "class": "serif",
+   "style": "old-style",
+   "tones": [
+    "warm",
+    "literary"
+   ],
+   "uses": [
+    "body",
+    "long-read"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "lively, calligraphic, with small caps"
+  },
+  {
+   "name": "Vollkorn",
+   "class": "serif",
+   "style": "old-style",
+   "tones": [
+    "warm",
+    "classic"
+   ],
+   "uses": [
+    "body",
+    "long-read"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "dark, hearty bread-and-butter face"
+  },
+  {
+   "name": "STIX Two Text",
+   "class": "serif",
+   "style": "transitional",
+   "tones": [
+    "classic",
+    "technical"
+   ],
+   "uses": [
+    "body",
+    "long-read",
+    "data"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "times-like, built for scientific publishing"
+  },
+  {
+   "name": "IBM Plex Serif",
+   "class": "serif",
+   "style": "transitional",
+   "tones": [
+    "technical",
+    "corporate"
+   ],
+   "uses": [
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "the serif of the plex family"
+  },
+  {
+   "name": "Roboto Serif",
+   "class": "serif",
+   "style": "transitional",
+   "tones": [
+    "neutral",
+    "modern"
+   ],
+   "uses": [
+    "body",
+    "ui"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "comfortable ui serif with many axes"
+  },
+  {
+   "name": "Petrona",
+   "class": "serif",
+   "style": "transitional",
+   "tones": [
+    "warm",
+    "editorial"
+   ],
+   "uses": [
+    "body",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Playfair Display"
+   ],
+   "note": "soft, slightly condensed text face"
+  },
+  {
+   "name": "Brygada 1918",
+   "class": "serif",
+   "style": "transitional",
+   "tones": [
+    "classic",
+    "literary"
+   ],
+   "uses": [
+    "body",
+    "long-read"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "revival of a polish 1918 design"
+  },
+  {
+   "name": "Gelasio",
+   "class": "serif",
+   "style": "transitional",
+   "tones": [
+    "classic"
+   ],
+   "uses": [
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather"
+   ],
+   "note": "metric match for georgia"
+  },
+  {
+   "name": "Young Serif",
+   "class": "display",
+   "style": "old-style",
+   "tones": [
+    "warm",
+    "bold"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Instrument Serif",
+    "Playfair Display",
+    "Fraunces"
+   ],
+   "note": "soft, heavy old-style in one weight"
+  },
+  {
+   "name": "Gloock",
+   "class": "display",
+   "style": "didone",
+   "tones": [
+    "bold",
+    "editorial",
+    "elegant"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Playfair Display",
+    "Instrument Serif",
+    "Fraunces"
+   ],
+   "note": "high-contrast headline serif"
+  },
+  {
+   "name": "Bodoni Moda",
+   "class": "display",
+   "style": "didone",
+   "tones": [
+    "elegant",
+    "classic"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Playfair Display"
+   ],
+   "note": "bodoni with optical size; fashion and editorial"
+  },
+  {
+   "name": "Cormorant",
+   "class": "display",
+   "style": "old-style",
+   "tones": [
+    "elegant",
+    "literary"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Playfair Display",
+    "Instrument Serif"
+   ],
+   "note": "delicate garamond for large sizes only"
+  },
+  {
+   "name": "DM Serif Display",
+   "class": "display",
+   "style": "transitional",
+   "tones": [
+    "bold",
+    "elegant"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Playfair Display",
+    "Instrument Serif"
+   ],
+   "note": "sturdy high-contrast headline face"
+  },
+  {
+   "name": "Castoro",
+   "class": "display",
+   "style": "old-style",
+   "tones": [
+    "classic",
+    "warm"
+   ],
+   "uses": [
+    "display",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Instrument Serif"
+   ],
+   "note": "robust serif that holds up in headlines"
+  },
+  {
+   "name": "Bitter",
+   "class": "slab",
+   "style": "slab",
+   "tones": [
+    "warm",
+    "sturdy"
+   ],
+   "uses": [
+    "body",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Merriweather",
+    "Roboto"
+   ],
+   "note": "slab made for comfortable screen reading"
+  },
+  {
+   "name": "Zilla Slab",
+   "class": "slab",
+   "style": "slab",
+   "tones": [
+    "technical",
+    "friendly"
+   ],
+   "uses": [
+    "display",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Rubik"
+   ],
+   "note": "mozilla's slab, smooth curves"
+  },
+  {
+   "name": "Aleo",
+   "class": "slab",
+   "style": "slab",
+   "tones": [
+    "friendly",
+    "modern"
+   ],
+   "uses": [
+    "display",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Lato"
+   ],
+   "note": "rounded slab, partner of lato"
+  },
+  {
+   "name": "Besley",
+   "class": "slab",
+   "style": "clarendon",
+   "tones": [
+    "retro",
+    "bold",
+    "warm"
+   ],
+   "uses": [
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Playfair Display"
+   ],
+   "note": "clarendon revival"
+  },
+  {
+   "name": "IBM Plex Mono",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "technical",
+    "corporate"
+   ],
+   "uses": [
+    "code",
+    "data"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "typewriter-flavored, true italics"
+  },
+  {
+   "name": "Commit Mono",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "neutral",
+    "technical"
+   ],
+   "uses": [
+    "code"
+   ],
+   "source": "github",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "anonymous-feeling, smart kerning, no ligatures by default"
+  },
+  {
+   "name": "Martian Mono",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "bold",
+    "technical",
+    "modern"
+   ],
+   "uses": [
+    "code",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono",
+    "Space Grotesk"
+   ],
+   "note": "wide grotesque mono with width axis"
+  },
+  {
+   "name": "Spline Sans Mono",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "modern",
+    "friendly"
+   ],
+   "uses": [
+    "code",
+    "ui"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "soft grotesque mono"
+  },
+  {
+   "name": "Red Hat Mono",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "friendly",
+    "modern"
+   ],
+   "uses": [
+    "code"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "rounded, pairs with red hat text"
+  },
+  {
+   "name": "Fira Code",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "technical",
+    "friendly"
+   ],
+   "uses": [
+    "code"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "the classic coding ligature font"
+  },
+  {
+   "name": "Source Code Pro",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "neutral",
+    "technical"
+   ],
+   "uses": [
+    "code",
+    "data"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "quiet, even, many weights"
+  },
+  {
+   "name": "Azeret Mono",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "modern",
+    "quirky"
+   ],
+   "uses": [
+    "code",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "wide, angular"
+  },
+  {
+   "name": "Fragment Mono",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "neutral",
+    "technical"
+   ],
+   "uses": [
+    "code"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "helvetica-like mono, one weight"
+  },
+  {
+   "name": "Sometype Mono",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "friendly",
+    "quirky"
+   ],
+   "uses": [
+    "code"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "humanist mono with open shapes"
+  },
+  {
+   "name": "Atkinson Hyperlegible Mono",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "friendly",
+    "neutral"
+   ],
+   "uses": [
+    "code",
+    "data"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "mono with maximally distinct characters"
+  },
+  {
+   "name": "Monaspace Neon",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "technical",
+    "modern"
+   ],
+   "uses": [
+    "code"
+   ],
+   "source": "github",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "one of five matching monos; texture healing evens out spacing"
+  },
+  {
+   "name": "Departure Mono",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "retro",
+    "quirky"
+   ],
+   "uses": [
+    "code",
+    "display"
+   ],
+   "source": "github",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "pixel font, lo-fi terminal look"
+  },
+  {
+   "name": "Courier Prime",
+   "class": "mono",
+   "style": "monospace",
+   "tones": [
+    "classic",
+    "retro"
+   ],
+   "uses": [
+    "display",
+    "body"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "JetBrains Mono"
+   ],
+   "note": "courier redrawn for screenplays"
+  },
+  {
+   "name": "iA Writer Quattro",
+   "class": "semi-mono",
+   "style": "quasi-proportional",
+   "tones": [
+    "technical",
+    "neutral"
+   ],
+   "uses": [
+    "body",
+    "ui"
+   ],
+   "source": "github",
+   "license": "OFL",
+   "instead_of": [],
+   "note": "four letter widths: typewriter feel, near-proportional rhythm"
+  },
+  {
+   "name": "iA Writer Duo",
+   "class": "semi-mono",
+   "style": "duospace",
+   "tones": [
+    "technical",
+    "neutral"
+   ],
+   "uses": [
+    "body"
+   ],
+   "source": "github",
+   "license": "OFL",
+   "instead_of": [],
+   "note": "monospace, except m, w, M, W get one and a half cells"
+  },
+  {
+   "name": "Recursive",
+   "class": "semi-mono",
+   "style": "variable sans-to-mono",
+   "tones": [
+    "playful",
+    "technical",
+    "friendly"
+   ],
+   "uses": [
+    "code",
+    "ui",
+    "display"
+   ],
+   "source": "google",
+   "license": "OFL",
+   "instead_of": [
+    "Space Grotesk",
+    "JetBrains Mono"
+   ],
+   "note": "one variable font that moves between proportional sans and monospace"
+  }
+ ]
+}
