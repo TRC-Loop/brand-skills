@@ -90,7 +90,16 @@ def median(values):
 def check_heights(font, m, report, flat, label, height):
     """flat-topped letters of one kind should share a height. one outlier may be a design choice."""
     values = tops(font, flat)
-    if len(values) < 3 or not height:
+    if not values or not height:
+        return
+    if len(values) < 3:
+        # too few letters to compare with each other, which is exactly the state of a font in its
+        # first rounds (control letters only). compare each with the height the font declares
+        off = {c: v for c, v in values.items() if abs(v - height) > HEIGHT_TOLERANCE * m.upm}
+        if off:
+            detail = ", ".join(f"{c} {tl.fmt(v)}" for c, v in off.items())
+            report.add(WARN, "off-declared-height", f"{label} {detail}: flat top is not at the declared {label} height "
+                                                     f"{tl.fmt(height)}; fix the drawing or the metric in font.json")
         return
     middle = median(values.values())
     off = {c: v for c, v in values.items() if abs(v - middle) > HEIGHT_TOLERANCE * m.upm}
@@ -108,7 +117,14 @@ def check_baseline(font, m, report):
     # italic lowercase ends in exit strokes that dip under the line on purpose, so only capitals count there
     letters = "".join(c for c in BASELINE_LETTERS if c.isupper()) if m.italic else BASELINE_LETTERS
     values = bottoms(font, letters)
+    if not values:
+        return
     if len(values) < 3:
+        # too few to find a shared line; the baseline itself is the reference
+        off = {c: v for c, v in values.items() if abs(v) > BASELINE_TOLERANCE * m.upm}
+        if off:
+            detail = ", ".join(f"{c} {tl.fmt(v)}" for c, v in off.items())
+            report.add(WARN, "off-baseline", f"these letters do not stand on the baseline y = 0: {detail}")
         return
     middle = median(values.values())
     off = {c: v for c, v in values.items() if abs(v - middle) > BASELINE_TOLERANCE * m.upm}
@@ -123,9 +139,13 @@ def check_baseline(font, m, report):
 def check_overshoot(font, m, report, flat, rounds, label):
     """round letters must reach slightly past flat ones, or they look too small."""
     flat_tops, round_tops, round_bottoms = tops(font, flat), tops(font, rounds), bottoms(font, rounds)
-    if not flat_tops or not round_tops:
+    declared = m.cap_height if label == "capital" else m.x_height
+    if not round_tops:
         return
-    height = sorted(flat_tops.values())[len(flat_tops) // 2]
+    if not flat_tops and not declared:
+        return
+    # with no flat letter drawn yet (only n and o, say), measure against the declared height
+    height = sorted(flat_tops.values())[len(flat_tops) // 2] if flat_tops else declared
     low, high = OVERSHOOT_MIN * height, OVERSHOOT_MAX * height
     none = {c for c in round_tops if round_tops[c] - height < low and -round_bottoms[c] < low}
     much = {c for c in round_tops if round_tops[c] - height > high or -round_bottoms[c] > high}
