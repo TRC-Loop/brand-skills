@@ -23,8 +23,9 @@ Then install a skill:
 | `svg-craft` | Draw clean, defect-free SVGs: computed geometry, a linter, a rendered contact sheet, an optimizer |
 | `color-craft` | Themes, scales, harmonies, gradients and chart palettes in OKLCH, with WCAG, APCA and color-blind checks |
 | `type-craft` | Font picking beyond the overused defaults, type scales, kerning checks, self-hosted web fonts, a typography linter and a font builder |
+| `prose-craft` | Copy, docs and messages that read as written by a person: checks for stock phrases, overused model vocabulary, formulaic structures, hidden characters and chatbot leftovers, with voice matching, in seven languages |
 
-All need Python 3.8+. svg-craft and color-craft use the standard library only; type-craft's font scripts need `pip install fonttools brotli` (its CSS scripts do not). For rendered previews install `rsvg-convert` (librsvg) or `pip install cairosvg`.
+All need Python 3.8+. svg-craft, color-craft and prose-craft use the standard library only; type-craft's font scripts need `pip install fonttools brotli` (its CSS scripts do not). For rendered previews install `rsvg-convert` (librsvg) or `pip install cairosvg`.
 
 ## Layout
 

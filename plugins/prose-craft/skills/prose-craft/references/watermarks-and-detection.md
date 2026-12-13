@@ -26,7 +26,7 @@ Style, the subject of the rest of this skill, is a fourth thing and not a waterm
 
 **The narrow no-break space.** In April 2025 the education company Rumi reported that long answers from OpenAI's o3 and o4-mini contained the narrow no-break space (U+202F) in place of ordinary spaces, and sometimes the regular no-break space (U+00A0). It looks like a space and has a different code. The press called it a watermark. OpenAI described it as a quirk of large-scale reinforcement learning, not a deliberate mark. Later models were reported to do the same, to the point of breaking text layout in some apps. Whatever the cause, the character is trivial to remove, so it identifies only unedited pastes.
 
-The same character is correct typography in French (before `;`, `:`, `!`, `?`), as a thousands separator, and between a number and its unit. `hidden.py` leaves it alone in those positions.
+The same character is correct typography in French (before `;`, `:`, `!`, `?`, `»` and `%`, after `«`), as a thousands separator, and between a number and its unit. `hidden.py` leaves it alone in those positions in any language, so a French quote inside an English text keeps its spacing.
 
 **What `hidden.py` looks for:**
 
@@ -36,8 +36,9 @@ The same character is correct typography in French (before `;`, `:`, `!`, `?`), 
 | narrow no-break space | U+202F between ordinary words | see above; breaks wrapping |
 | no-break and typographic spaces | U+00A0, U+2002 to U+200A | fine in typeset text, wrong in code and config |
 | soft hyphen | U+00AD | pasted from web pages and PDFs; breaks search |
-| bidirectional controls | U+202A to U+202E, U+2066 to U+2069 | can make text display in a different order than stored ("trojan source") |
-| tag characters | U+E0000 to U+E007F | invisible; can carry hidden text, including instructions aimed at a model that later reads the file |
+| bidirectional controls | U+202A to U+202E, U+2066 to U+2069 | can make text display in a different order than stored ("trojan source"). In text with Hebrew or Arabic script, embeddings, isolates and marks are normal and only noted; overrides (U+202D, U+202E) are always errors |
+| tag characters | U+E0000 to U+E007F | invisible; can carry hidden text, including instructions aimed at a model that later reads the file. The report decodes each run and shows the hidden text |
+| form feeds | U+000C | page breaks in old GNU and plain-text documents; noted and kept |
 | stray variation selectors | U+FE00 to U+FE0F not after an emoji | invisible; can carry hidden data |
 | private-use characters | U+E000 to U+F8FF | show as boxes without the right font |
 | mixed scripts | a Cyrillic or Greek letter inside a Latin word | looks identical, fails search, sometimes used to dodge filters |
