@@ -55,6 +55,7 @@ Read the matching reference before you decide anything by hand:
 - `references/accessibility.md` for WCAG 2, APCA, color blindness
 - `references/css-color.md` for modern CSS color syntax and fallbacks
 - `references/pitfalls.md` when a palette looks wrong and you need to diagnose it
+- `references/ai-tells.md` when a page looks generated: stock gradients, Tailwind's default indigo, neon glows, glass panels, rainbow badges
 
 ### 3. Check (unless the user skipped it)
 
@@ -92,4 +93,5 @@ Deliver the tokens, then in a few lines: what was checked and passed, anything t
 - **Dark mode is designed, not inverted:** lighter surfaces mean higher elevation, accents get lighter and a bit less saturated.
 - **One accent is enough.** Add hues only when they carry meaning.
 - **No stock purple-blue gradient.** Indigo to violet, blue to purple, purple to pink and purple glows on black are what generated pages use by reflex. Use them only when the brand is violet or the user asks; otherwise build gradients from the brand hue (`references/gradients.md` section 9). `gradient.py` and `audit.py` flag them.
+- **No template defaults by reflex.** Tailwind's indigo on slate, neon glows on black, glass panels and rainbow tags make a page look generated. Derive colors from the brand instead (`references/ai-tells.md`); `audit.py` reports them under "generated look".
 - **Be honest about limits.** If a brand color cannot meet contrast as it is, say so and offer the nearest color that can.
