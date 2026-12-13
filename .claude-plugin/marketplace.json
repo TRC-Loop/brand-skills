@@ -12,21 +12,21 @@
       "name": "svg-craft",
       "source": "./plugins/svg-craft",
       "description": "Draw clean, defect-free SVGs (icons, logos, illustrations, diagrams) with computed geometry, a linter, a rendered contact sheet and an optimizer",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "category": "design"
     },
     {
       "name": "color-craft",
       "source": "./plugins/color-craft",
       "description": "Choose, generate, check and export color: themes, scales, harmonies, gradients and chart palettes, computed in OKLCH with WCAG, APCA and color-blind checks",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "category": "design"
     },
     {
       "name": "type-craft",
       "source": "./plugins/type-craft",
       "description": "Choose, size, space, load, check and design type: font picking beyond the overused defaults, type scales, kerning checks, self-hosted web fonts, a CSS typography linter and a font builder",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "category": "design"
     }
   ]

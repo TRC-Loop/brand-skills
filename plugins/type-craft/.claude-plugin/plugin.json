@@ -1,7 +1,7 @@
 {
   "name": "type-craft",
   "description": "Choose, size, space, load, check and design type: font picking beyond the overused defaults, type scales, kerning checks, self-hosted web fonts, a CSS typography linter and a font builder",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "author": {
     "name": "Arne K."
   },
