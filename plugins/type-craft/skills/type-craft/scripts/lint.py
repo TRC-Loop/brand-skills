@@ -52,6 +52,14 @@ CDN_HOSTS = {
     "use.typekit.net": (WARN, "adobe fonts cdn"), "p.typekit.net": (WARN, "adobe fonts cdn"),
     "fonts.bunny.net": (INFO, "bunny fonts cdn"),
 }
+CDN_FAMILY = re.compile(r"[?&;]family=([^&\"'\s>]+)")  # css2: one family= per font; css v1: Inter|Roboto:400
+INLINE_STYLE = re.compile(r"\sstyle\s*=\s*(?:\"([^\"]*)\"|'([^']*)')", re.I)
+EMPHASIS_SELECTOR = re.compile(r"(^|[\s,>+~])(em|strong|i|b|mark|cite)(?![-\w])")
+TRACKING_EM = re.compile(r"^(-?\d*\.?\d+)(em|rem|px)$")
+BODY_TRACKING_MAX_EM = 0.01  # lowercase running text needs none; small text may take a hair
+HEADING_LINE_MAX = 1.35
+LARGE_HEADING_PX = 24
+AVERAGE_CHAR_EM = 0.5  # generous width per character, so long-lines only fires when lines are clearly long
 CDN_NOTE = ("each visitor's ip address goes to that company. a german court (lg münchen i, 3 O 17493/20, 2022) "
             "awarded damages for google fonts loaded this way without consent. self-host the files (fontface.py); "
             "this is not legal advice")
@@ -237,7 +245,47 @@ def check_rule(selector, decl, place, found, stats):
     if re.match(r"^-", spacing) and BODY_SELECTOR.search(selector):
         found.add(WARN, "tight-body-tracking", "negative letter-spacing on running text hurts legibility; "
                   "tighten only large headings", place)
+    check_rules_of_thumb(selector, decl, upper, spacing, px, place, found)
     check_habits(selector, decl, upper, spacing, px, place, found, stats)
+
+
+def tracking_em(spacing, px):
+    """letter-spacing in em, or None when it cannot be told (keywords, variables)."""
+    match = TRACKING_EM.match(spacing.strip())
+    if not match:
+        return None
+    amount, unit = float(match.group(1)), match.group(2)
+    return amount / (px or ROOT_PX) if unit == "px" else amount
+
+
+def check_rules_of_thumb(selector, decl, upper, spacing, px, place, found):
+    """the skill's own "rules that hold everywhere" that a stylesheet can show."""
+    small_caps = "small-caps" in decl.get("font-variant", "") + decl.get("font-variant-caps", "")
+    amount = tracking_em(spacing, px)
+    if (BODY_SELECTOR.search(selector) and not upper and not small_caps
+            and amount is not None and amount > BODY_TRACKING_MAX_EM):
+        found.add(WARN, "tracked-body-text", "letter-spacing on lowercase running text pulls words apart into letters; "
+                  "capitals and small caps need tracking, lowercase does not", place)
+    line = decl.get("line-height", "")
+    if (HEADING_SELECTOR.search(selector) and NUMBER.match(line) and float(line) > HEADING_LINE_MAX
+            and (px is None or px >= LARGE_HEADING_PX)):
+        found.add(WARN, "loose-heading-lines", f"line-height {line} on a heading; large type needs about 1.05 to 1.25, "
+                  "or a two-line heading falls apart into two headings", place)
+    if EMPHASIS_SELECTOR.search(selector):
+        if "underline" in decl.get("text-decoration", "") + decl.get("text-decoration-line", ""):
+            found.add(WARN, "underline-emphasis", "underline used for emphasis; on screen an underline means a link. "
+                      "use italic or bold", place)
+        weight = decl.get("font-weight", "")
+        bold = weight in ("bold", "bolder") or (weight.isdigit() and int(weight) >= 600)
+        if bold and decl.get("font-style", "").startswith("italic"):
+            found.add(INFO, "double-emphasis", "bold and italic at once for emphasis; one is enough", place)
+    width = re.match(r"^(\d*\.?\d+)(px|rem)$", decl.get("max-width", ""))
+    if width and BODY_SELECTOR.search(selector):
+        width_px = float(width.group(1)) * (ROOT_PX if width.group(2) == "rem" else 1)
+        chars = width_px / ((px or ROOT_PX) * AVERAGE_CHAR_EM)
+        if chars > MAX_MEASURE_CH:
+            found.add(WARN, "long-lines", f"text column of {width.group(1)}{width.group(2)} holds about {chars:.0f} "
+                      "characters per line; 45 to 75 are easier to follow. use max-width in ch, about 65ch", place)
 
 
 def check_habits(selector, decl, upper, spacing, px, place, found, stats):
@@ -276,6 +324,16 @@ def check_hosts(text, path, found):
             if host in line:
                 note = CDN_NOTE if level == WARN else "a third-party request, though this host states it does not log visitors; self-hosting removes it"
                 found.add(level, "font-cdn-" + label.split()[0], f"fonts loaded from the {label}: {note}", f"{path}:{line_number}")
+        # a family loaded by url (google or bunny css2?family=Inter:wght@400) never shows up in a font-family rule
+        # of the same file, so check the url itself for the reflex defaults
+        if not any(host in line for host in CDN_HOSTS):
+            continue
+        names = [part.split(":")[0] for value in CDN_FAMILY.findall(line) for part in value.split("|")]
+        for name in (n.replace("+", " ").replace("%20", " ").strip() for n in names):
+            if name.lower() in OVERUSED:
+                found.add(INFO, "default-font", "this family is one of the fonts generated sites pick by reflex. fine if it "
+                          "was chosen on purpose; for alternatives run fontpick.py --instead NAME",
+                          f"{path}:{line_number} ({name})")
 
 
 def check_viewport(text, path, found):
@@ -292,7 +350,13 @@ def style_sources(path, text):
     """(css text, line offset) pairs for a file."""
     if path.lower().endswith(STYLE_EXTENSIONS):
         return [(text, 0)]
-    return [(m.group(1), text.count("\n", 0, m.start(1))) for m in re.finditer(r"<style[^>]*>(.*?)</style>", text, re.S | re.I)]
+    sources = [(m.group(1), text.count("\n", 0, m.start(1)))
+               for m in re.finditer(r"<style[^>]*>(.*?)</style>", text, re.S | re.I)]
+    # inline style="" attributes: <p style="font-size:10px"> is as tiny as any rule in a stylesheet
+    for match in INLINE_STYLE.finditer(text):
+        body = match.group(1) if match.group(1) is not None else match.group(2)
+        sources.append((f"[style] {{{body}}}", text.count("\n", 0, match.start())))
+    return sources
 
 
 def summarize(stats, found):
