@@ -12,6 +12,11 @@ GAMUT_SLACK = 1e-4
 SEARCH_STEPS = 24
 MAX_CHROMA = 0.4
 ACHROMATIC_CHROMA = 0.002
+P3_WIDEN_FROM = 0.5    # share of the srgb chroma a color must use before it gets a p3 version. low enough that a
+                       # primary and its hover and active states widen together; P3_MIN_GAIN drops the invisible ones
+P3_SOLVE_ROUNDS = 4    # chroma and lightness are solved in turn; 4 rounds settle to well under 0.001
+P3_BACKOFF = 0.99
+P3_MIN_GAIN = 0.01     # oklab distance below which the p3 version would look the same
 
 WCAG_COEFFS = (0.2126, 0.7152, 0.0722)
 WCAG_TEXT = 4.5
@@ -161,6 +166,60 @@ def max_chroma(lightness, hue):
         else:
             hi = mid
     return lo
+
+
+def max_chroma_p3(lightness, hue):
+    """largest chroma that stays inside display-p3 at this lightness and hue."""
+    lo, hi = 0.0, MAX_CHROMA
+    for _ in range(SEARCH_STEPS):
+        mid = (lo + hi) / 2
+        if in_p3(Color(lightness, mid, hue)):
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+def linear_luminance(color):
+    """relative luminance (cie y) from unclamped linear srgb, so it also holds for colors outside srgb."""
+    return sum(k * v for k, v in zip(WCAG_COEFFS, to_linear(color)))
+
+
+def lightness_for_luminance(target, chroma, hue):
+    """the oklch lightness at which this chroma and hue has the target luminance."""
+    lo, hi = 0.0, 1.0
+    for _ in range(SEARCH_STEPS):
+        mid = (lo + hi) / 2
+        if linear_luminance(Color(mid, chroma, hue)) < target:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def widen_p3(color):
+    """the display-p3 version of a color that srgb holds back, or None when p3 would add nothing.
+
+    only clearly colored tokens (using P3_WIDEN_FROM or more of the srgb chroma at their lightness
+    and hue) are widened. they keep their hue, take the same share of the p3 chroma,
+    and their lightness is solved again so the relative luminance stays the same: every wcag and apca
+    result of the srgb color therefore holds for the p3 color too."""
+    base = gamut_map(color)
+    limit = max_chroma(base.l, base.h)
+    if base.c < ACHROMATIC_CHROMA or limit < EPS or base.c / limit < P3_WIDEN_FROM:
+        return None
+    share, target = min(1.0, base.c / limit), linear_luminance(base)
+    lightness, chroma = base.l, base.c
+    for _ in range(P3_SOLVE_ROUNDS):
+        chroma = share * max_chroma_p3(lightness, base.h)
+        lightness = lightness_for_luminance(target, chroma, base.h)
+    while chroma > base.c and not in_p3(Color(lightness, chroma, base.h)):
+        chroma *= P3_BACKOFF
+        lightness = lightness_for_luminance(target, chroma, base.h)
+    wide = Color(lightness, chroma, base.h, color.alpha)
+    # measured without gamut mapping: delta_e would first pull the p3 color back into srgb
+    gain = math.dist(to_oklab(wide), to_oklab(base))
+    return wide if gain >= P3_MIN_GAIN else None
 
 
 def gamut_map(color):

@@ -15,6 +15,8 @@ FORMATS = ("table", "json", "css", "tailwind", "dtcg", "scss", "ts", "kotlin", "
 DARK_SELECTORS = {"attr": '[data-theme="dark"]', "class": ".dark"}
 DARK_MODES = ("attr", "class", "media")
 SUPPORTS_OKLCH = "@supports (color: oklch(0 0 0))"
+P3_MEDIA = "@media (color-gamut: p3)"
+P3_FORMATS = ("css", "tailwind", "json")
 INDENT = "  "
 
 
@@ -91,12 +93,20 @@ def to_table(palette, notation, prefix):
     return "\n".join(lines)
 
 
-def to_json(palette, notation, prefix):
-    modes = {}
-    for mode, tokens in palette["modes"].items():
-        modes[mode] = {prefixed(prefix, name): {
-            "hex": cl.fmt_hex(c), "oklch": [round(cl.gamut_map(c).l, 4), round(cl.gamut_map(c).c, 4), round(c.h, 2)],
-            **({"alpha": c.alpha} if c.alpha < 1 else {})} for name, c in tokens.items()}
+def json_color(color, p3):
+    mapped = cl.gamut_map(color)
+    entry = {"hex": cl.fmt_hex(color), "oklch": [round(mapped.l, 4), round(mapped.c, 4), round(color.h, 2)]}
+    if color.alpha < 1:
+        entry["alpha"] = color.alpha
+    wide = cl.widen_p3(color) if p3 else None
+    if wide:
+        entry["p3"] = cl.fmt_p3(wide)
+    return entry
+
+
+def to_json(palette, notation, prefix, p3=False):
+    modes = {mode: {prefixed(prefix, name): json_color(c, p3) for name, c in tokens.items()}
+             for mode, tokens in palette["modes"].items()}
     return json.dumps({"meta": palette["meta"], "modes": modes}, indent=2)
 
 
@@ -124,23 +134,64 @@ def css_modes(palette, notation, prefix, dark, depth=0):
     return "\n\n".join(blocks)
 
 
-def to_css(palette, notation, prefix, dark="attr", fallback=False):
+def p3_tokens(palette, notation):
+    """{mode: {name: css value}} for the tokens that gain from display-p3. empty modes are dropped.
+
+    the light block of the p3 query comes after the srgb dark block and has the same specificity,
+    so a token widened in light mode would override its srgb dark value. the dark block of the p3
+    query therefore repeats every such token, in its normal notation when it is not widened itself."""
+    modes = palette["modes"]
+    out = {mode: {n: cl.fmt_p3(w) for n, c in tokens.items() if (w := cl.widen_p3(c))} for mode, tokens in modes.items()}
+    if DARK in modes:
+        shadowed = {n for mode, tokens in out.items() if mode != DARK for n in tokens}
+        repeated = {n: cl.fmt(c, notation) for n, c in modes[DARK].items() if n in shadowed and n not in out[DARK]}
+        out[DARK] = {n: out[DARK].get(n) or repeated[n] for n in modes[DARK] if n in out[DARK] or n in repeated}
+    return {mode: tokens for mode, tokens in out.items() if tokens}
+
+
+def p3_css(palette, notation, prefix, dark, var_prefix=""):
+    """an @media (color-gamut: p3) block for the tokens that gain from it, or "" when none do."""
+    def block(selector, tokens, depth):
+        pad = INDENT * depth
+        body = "\n".join(f"{pad}{INDENT}--{var_prefix}{prefixed(prefix, n)}: {v};" for n, v in tokens.items())
+        return f"{pad}{selector} {{\n{body}\n{pad}}}"
+
+    blocks = []
+    for mode, tokens in p3_tokens(palette, notation).items():
+        if mode != DARK:
+            blocks.append(block(":root", tokens, 1))
+        elif dark == "media":
+            blocks.append(f"{INDENT}@media (prefers-color-scheme: dark) {{\n{block(':root', tokens, 2)}\n{INDENT}}}")
+        else:
+            blocks.append(block(DARK_SELECTORS[dark], tokens, 1))
+    return P3_MEDIA + " {\n" + "\n\n".join(blocks) + "\n}" if blocks else ""
+
+
+def with_p3(text, palette, notation, prefix, dark, p3, var_prefix=""):
+    extra = p3_css(palette, notation, prefix, dark, var_prefix) if p3 else ""
+    return text + "\n\n" + extra if extra else text
+
+
+def to_css(palette, notation, prefix, dark="attr", fallback=False, p3=False):
     """custom properties. with fallback, hex comes first and oklch sits inside @supports,
-    because a custom property accepts any value and so cannot fall back on its own."""
+    because a custom property accepts any value and so cannot fall back on its own.
+    with p3, vivid tokens get a display-p3 value inside @media (color-gamut: p3), last so it wins."""
     if not (fallback and notation == "oklch"):
-        return css_modes(palette, notation, prefix, dark)
-    return css_modes(palette, "hex", prefix, dark) + "\n\n" + wrap(SUPPORTS_OKLCH, css_modes(palette, notation, prefix, dark, 1))
+        return with_p3(css_modes(palette, notation, prefix, dark), palette, notation, prefix, dark, p3)
+    text = css_modes(palette, "hex", prefix, dark) + "\n\n" + wrap(SUPPORTS_OKLCH, css_modes(palette, notation, prefix, dark, 1))
+    return with_p3(text, palette, notation, prefix, dark, p3)
 
 
-def to_tailwind(palette, notation, prefix, dark="attr", fallback=False):
-    """tailwind v4. plain scales go straight into @theme; themed tokens map to css variables."""
+def to_tailwind(palette, notation, prefix, dark="attr", fallback=False, p3=False):
+    """tailwind v4. plain scales go straight into @theme; themed tokens map to css variables.
+    @theme cannot hold a media query, so p3 values of a plain scale override its --color-* variables."""
     modes = palette["modes"]
     if list(modes) == [BASE]:
         lines = [f"{INDENT}--color-{prefixed(prefix, n)}: {cl.fmt(c, notation)};" for n, c in modes[BASE].items()]
-        return "@theme {\n" + "\n".join(lines) + "\n}"
+        return with_p3("@theme {\n" + "\n".join(lines) + "\n}", palette, notation, prefix, dark, p3, "color-")
     names = next(iter(modes.values()))
     mapping = [f"{INDENT}--color-{prefixed(prefix, n)}: var(--{prefixed(prefix, n)});" for n in names]
-    return to_css(palette, notation, prefix, dark, fallback) + "\n\n@theme inline {\n" + "\n".join(mapping) + "\n}"
+    return to_css(palette, notation, prefix, dark, fallback, p3) + "\n\n@theme inline {\n" + "\n".join(mapping) + "\n}"
 
 
 def dtcg_value(color, notation):
@@ -212,10 +263,23 @@ RENDERERS = {"table": to_table, "json": to_json, "css": to_css, "tailwind": to_t
 TAKES_DARK = ("css", "tailwind")
 
 
-def render(palette, fmt="table", notation="hex", prefix="", dark="attr", fallback=False):
+def render(palette, fmt="table", notation="hex", prefix="", dark="attr", fallback=False, p3=False):
     if fmt in TAKES_DARK:
-        return RENDERERS[fmt](palette, notation, prefix, dark, fallback)
+        return RENDERERS[fmt](palette, notation, prefix, dark, fallback, p3)
+    if fmt == "json":
+        return to_json(palette, notation, prefix, p3)
     return RENDERERS[fmt](palette, notation, prefix)
+
+
+def p3_note(palette, fmt):
+    """one line on what --p3 did, so nobody assumes vivid output that was not written."""
+    if fmt not in P3_FORMATS:
+        return f"--p3 is written only for {', '.join(P3_FORMATS)}; {fmt} got srgb values only"
+    count = sum(1 for tokens in palette["modes"].values() for c in tokens.values() if cl.widen_p3(c))
+    if not count:
+        return "--p3: no token is vivid enough to gain from display-p3, so nothing was added"
+    return (f"--p3: {count} vivid token(s) got a display-p3 value for wide-gamut screens; srgb stays the fallback. "
+            "each keeps its hue and luminance, so every wcag and apca result of the srgb value holds for it too")
 
 
 # ---------- shared cli pieces ----------
@@ -226,11 +290,15 @@ def add_output_args(parser):
     parser.add_argument("--prefix", default="", help="prefix for token names")
     parser.add_argument("--dark", choices=DARK_MODES, default="attr", help="how the dark block is selected in css")
     parser.add_argument("--fallback", action="store_true", help="css: hex first, oklch inside @supports")
+    parser.add_argument("--p3", action="store_true",
+                        help="css, tailwind, json: add display-p3 values for vivid tokens on wide-gamut screens")
     parser.add_argument("-o", "--output", help="write to this file instead of stdout")
 
 
 def emit(palette, args):
-    text = render(palette, args.format, args.notation, args.prefix, args.dark, args.fallback)
+    if args.p3:
+        print(f"# {p3_note(palette, args.format)}", file=sys.stderr)
+    text = render(palette, args.format, args.notation, args.prefix, args.dark, args.fallback, args.p3)
     if args.output:
         with open(args.output, "w", encoding="utf-8") as handle:
             handle.write(text + "\n")

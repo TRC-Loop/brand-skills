@@ -110,6 +110,24 @@ Display P3 screens (most phones, recent laptops) show more vivid colors than sRG
 - `convert.py` reports whether a color is inside sRGB, inside P3, or outside both, and prints `color(display-p3 ...)`.
 - Images and canvas need their own P3 handling; this covers CSS colors only.
 
+### Generating P3 values
+
+Every generator takes `--p3` (written for `css`, `tailwind` and `json`):
+
+```bash
+python3 scripts/theme.py "#22c55e" --format css --p3
+python3 scripts/scale.py "#e11d48" --style tailwind --name brand --format tailwind --p3
+```
+
+The sRGB tokens stay as they are. After them comes one `@media (color-gamut: p3)` block that gives the vivid tokens a `color(display-p3 ...)` value. How a token is widened:
+
+- **Only clearly colored tokens.** A token must use at least half the chroma sRGB allows at its lightness and hue. Neutrals, surfaces and text stay sRGB. Tokens where P3 would not look different (OKLab distance under 0.01) are left out.
+- **Same share of the wider gamut.** A token at 90% of the sRGB limit goes to 90% of the P3 limit, so a primary and its hover and active states keep their relation to each other.
+- **Same hue, same luminance.** Lightness is solved again so the relative luminance does not change. Every WCAG and APCA result of the sRGB value therefore holds for the P3 value; no separate contrast check is needed.
+- **Dark mode stays right.** The light `:root` block inside the query comes after the sRGB dark block and has the same specificity, so it would win in dark mode too. The script repeats those tokens in the query's dark block, so dark mode keeps its own values.
+
+In JSON, widened tokens get a `"p3"` field next to `"hex"` and `"oklch"`. Other formats get sRGB only, and the script says so.
+
 ## 6. Gradients
 
 ```css
